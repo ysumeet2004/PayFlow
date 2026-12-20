@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexora Technologies — Payroll Management System (Phase 1 UI Blueprint)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    @keyframes pulse-fast { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+    .skeleton { animation: pulse-fast 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite; background-color: #e2e8f0; border-radius: 0.375rem; }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900 overflow-x-hidden">
+
+  <!-- APPLICATION SHELL -->
+  <div id="app" class="min-h-screen flex flex-col lg:flex-row">
+    
+    <!-- MOBILE SIDEBAR BACKDROP -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-slate-900 text-slate-200 flex flex-col border-r border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shrink-0">
+      <!-- Brand Header -->
+      <div class="h-16 px-4 flex items-center justify-between border-b border-slate-800 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-sm shadow-indigo-500/30">
+            N
+          </div>
+          <div>
+            <div class="text-sm font-semibold text-white tracking-tight leading-tight">Nexora Technologies</div>
+            <div class="text-[11px] text-slate-400 font-medium">Payroll Blueprint • Phase 1</div>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Active Role & Persona Card -->
+      <div class="p-3 border-b border-slate-800 bg-slate-900/60">
+        <label for="sidebar-role-select" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5 px-1">Active Role Perspective (6 Roles)</label>
+        <div class="relative">
+          <select id="sidebar-role-select" onchange="switchRole(this.value)" class="w-full appearance-none bg-slate-800 border border-slate-700 text-white text-xs font-medium rounded-lg pl-3 pr-8 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+            <option value="employee">Employee (E01–E07)</option>
+            <option value="manager">Manager (M01–M06)</option>
+            <option value="hr">HR Admin (H01–H09)</option>
+            <option value="payroll">Payroll Admin (P01–P10)</option>
+            <option value="finance">Finance Approver (F01–F05)</option>
+            <option value="admin">Super Admin (A01–A06)</option>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l4-4 4 4m0 6l-4 4-4-4"/></svg>
+          </div>
+        </div>
+        <div id="sidebar-persona-meta" class="mt-2.5 px-1 flex items-center justify-between text-[11px] text-slate-400">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Navigation List -->
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto px-3 py-3 space-y-1">
+        <!-- Populated dynamically per role -->
+      </nav>
+
+      <!-- Company Context Footer -->
+      <div class="p-3 border-t border-slate-800 bg-slate-950/50 text-[11px] text-slate-400 space-y-1">
+        <div class="flex items-center justify-between">
+          <span>Entity:</span>
+          <span class="text-slate-200 font-medium">Nexora Tech Pvt. Ltd.</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span>Headcount / Cycle:</span>
+          <span class="text-slate-200 font-medium tabular-nums">120 Staff • INR (₹)</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span>Blueprint Coverage:</span>
+          <span class="text-indigo-400 font-mono font-medium">43 / 43 Screens</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN COLUMN -->
+    <div class="flex-1 flex flex-col min-w-0">
+      
+      <!-- TOP HEADER -->
+      <header class="sticky top-0 z-20 bg-white border-b border-slate-200">
+        <!-- Role Quick-Switch Strip (Always visible for effortless blueprint visualization) -->
+        <div class="bg-slate-50 border-b border-slate-200/80 px-4 py-1.5 flex items-center justify-between gap-2 overflow-x-auto">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mr-1">Switch Role:</span>
+            <div id="top-role-pills" class="flex items-center gap-1">
+              <!-- Role pills rendered here -->
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-[11px] font-medium text-slate-500 hidden sm:inline">Interface State:</span>
+            <select id="ui-state-select" onchange="setUiState(this.value)" class="text-xs bg-white border border-slate-300 rounded-md px-2 py-1 font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="normal">Normal (Populated)</option>
+              <option value="loading">Loading Skeleton</option>
+              <option value="empty">Empty State</option>
+              <option value="denied">Permission Denied</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Primary App Header -->
+        <div class="h-16 px-4 sm:px-6 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3 min-w-0">
+            <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <div class="flex items-center gap-2 text-sm truncate">
+              <span id="header-role-crumb" class="text-slate-500 font-medium hidden sm:inline">Employee Portal</span>
+              <span class="text-slate-300 hidden sm:inline">/</span>
+              <span id="header-page-title" class="font-semibold text-slate-900 truncate">Dashboard</span>
+              <span id="header-page-id" class="px-2 py-0.5 text-xs font-mono font-semibold rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">E01</span>
+              <span id="header-route-pill" class="hidden xl:inline-block px-2 py-0.5 text-[11px] font-mono rounded bg-slate-100 text-slate-600 border border-slate-200">/employee/dashboard</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <!-- Global Search -->
+            <div class="relative hidden md:block w-56 lg:w-64">
+              <input id="global-search-input" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Search pages (e.g. P06, Tax, Bank)..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all" />
+              <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <!-- Quick Jump Dropdown -->
+              <div id="search-results-dropdown" class="hidden absolute right-0 mt-1.5 w-80 bg-white rounded-xl shadow-lg border border-slate-200 py-1.5 z-50 max-h-80 overflow-y-auto"></div>
+            </div>
+
+            <!-- Period Selector -->
+            <select id="period-select" onchange="changePeriod(this.value)" class="text-xs font-medium bg-slate-50 border border-slate-200 text-slate-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Nov 2026" selected>Nov 2026 (Current)</option>
+              <option value="Oct 2026">Oct 2026 (Paid)</option>
+              <option value="Sep 2026">Sep 2026 (Paid)</option>
+            </select>
+
+            <!-- Blueprint Matrix Modal Button -->
+            <button onclick="openScreenDirectoryModal()" title="View All 43 Screens Blueprint Index" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5 text-xs font-medium">
+              <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+              <span class="hidden sm:inline">43 Screens</span>
+            </button>
+
+            <!-- Notifications -->
+            <button onclick="navigateTo('employee', 'E07')" class="relative p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+              <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
+            </button>
+
+            <!-- User Profile Badge -->
+            <div id="header-user-badge" class="flex items-center gap-2.5 pl-2 border-l border-slate-200">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT WORKSPACE -->
+      <main id="main-content" class="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto space-y-6">
+        <!-- Dynamically rendered screen content -->
+      </main>
+
+    </div>
+  </div>
+
+  <!-- SLIDE-OVER DETAIL DRAWER -->
+  <div id="drawer-overlay" onclick="closeDrawer()" class="fixed inset-0 bg-slate-900/40 z-40 hidden backdrop-blur-[1px] transition-opacity"></div>
+  <aside id="detail-drawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-lg bg-white shadow-2xl border-l border-slate-200 transform translate-x-full transition-transform duration-200 ease-in-out flex flex-col">
+    <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+      <div>
+        <span id="drawer-subtitle" class="text-[11px] font-mono font-semibold uppercase tracking-wider text-indigo-600">RECORD DETAIL</span>
+        <h3 id="drawer-title" class="text-base font-semibold text-slate-900 mt-0.5">Detail Panel</h3>
+      </div>
+      <button onclick="closeDrawer()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="drawer-body" class="flex-1 overflow-y-auto p-6 space-y-5">
+      <!-- Dynamic drawer content -->
+    </div>
+    <div id="drawer-footer" class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-3">
+      <!-- Dynamic drawer actions -->
+    </div>
+  </aside>
+
+  <!-- CONFIRMATION / ACTION MODAL -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-[1px]">
+    <div class="bg-white rounded-xl shadow-xl border border-slate-200 max-w-md w-full overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="modal-title" class="text-base font-semibold text-slate-900">Confirm Action</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 text-sm text-slate-600 space-y-4">
+        <!-- Dynamic modal content -->
+      </div>
+      <div id="modal-footer" class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2.5">
+        <!-- Dynamic modal buttons -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 43-SCREEN DIRECTORY MATRIX MODAL -->
+  <div id="directory-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-[1px]">
+    <div class="bg-white rounded-xl shadow-2xl border border-slate-200 max-w-5xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-base font-semibold text-slate-900">Phase 1 Blueprint — Complete 43-Screen Inventory</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Click any screen ID to jump directly to that role and view its interactive wireframe.</p>
+        </div>
+        <button onclick="closeScreenDirectoryModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="directory-modal-body" class="p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANT COMPANY & MASTER DATASET (Nexora Technologies Pvt. Ltd.)
+    // =========================================================================
+    const COMPANY = {
+      name: "Nexora Technologies Pvt. Ltd.",
+      shortName: "Nexora Technologies",
+      employeesCount: 120,
+      currency: "INR",
+      symbol: "₹",
+      currentPeriod: "Nov 2026",
+      previousPeriod: "Oct 2026",
+      monthlyPayrollTotal: 11840000, // ₹1,18,40,000
+      octPayrollTotal: 11699600,     // ₹1,16,99,600 (+1.2% variance)
+      gstin: "29AABCN8492K1Z5",
+      tan: "BLRN09482F",
+      pan: "AABCN8492K",
+      pfCode: "BGBNG1948273000",
+      ptCode: "PTKA-29018472",
+      location: "Bengaluru, Karnataka, India"
+    };
+
+    const ROLES = {
+      employee: {
+        id: "employee",
+        label: "Employee",
+        portalName: "Employee Portal",
+        routePrefix: "/employee",
+        persona: {
+          empId: "EMP-042",
+          name: "Aarav Sharma",
+          designation: "Senior Software Engineer",
+          department: "Engineering",
+          email: "aarav.sharma@nexoratech.in",
+          avatar: "AS",
+          ctcAnnual: 1440000,
+          monthlyGross: 120000,
+          monthlyNet: 98450,
+          bankMasked: "HDFC •••• 4821",
+          bankFull: "HDFC Bank — 50100394824821 (IFSC: HDFC0001204)",
+          panMasked: "ABCPS••••K",
+          panFull: "ABCPS4921K",
+          uanMasked: "1009••••7812"
+        },
+        scopeNote: "Self-service access to own profile, attendance, leave, salary and payslips.",
+        screens: [
+          { id: "E01", title: "Dashboard", route: "/employee/dashboard", desc: "Personal overview, attendance punch status, leave balances, and latest payslip summary." },
+          { id: "E02", title: "My Profile", route: "/employee/profile", desc: "Personal records, emergency contacts, and masked statutory/banking details." },
+          { id: "E03", title: "My Attendance", route: "/employee/attendance", desc: "Monthly biometric & web punch logs, working hours, and regularization requests." },
+          { id: "E04", title: "My Leave", route: "/employee/leave", desc: "Leave balances (CL, SL, EL), leave application workflow, and approval history." },
+          { id: "E05", title: "My Payslips", route: "/employee/payslips", desc: "Monthly itemized salary statements, tax deductions, and PDF download." },
+          { id: "E06", title: "My Salary", route: "/employee/salary", desc: "Annual CTC structure, monthly earnings components, and statutory deductions." },
+          { id: "E07", title: "Notifications", route: "/employee/notifications", desc: "Payslip release alerts, leave approval updates, and tax declaration reminders." }
+        ]
+      },
+      manager: {
+        id: "manager",
+        label: "Manager",
+        portalName: "Manager Portal",
+        routePrefix: "/manager",
+        persona: {
+          empId: "EMP-015",
+          name: "Priya Nair",
+          designation: "Engineering Manager",
+          department: "Engineering",
+          email: "priya.nair@nexoratech.in",
+          avatar: "PN",
+          teamSize: 14
+        },
+        scopeNote: "Assigned team scope (14 direct reports in Engineering). No access to company-wide payroll figures.",
+        screens: [
+          { id: "M01", title: "Dashboard", route: "/manager/dashboard", desc: "Team availability today (13/14 present), pending approvals queue, and leave calendar." },
+          { id: "M02", title: "My Team", route: "/manager/team", desc: "Directory of 14 assigned direct reports with role, status, and attendance metrics." },
+          { id: "M03", title: "Team Attendance", route: "/manager/attendance", desc: "Daily and monthly attendance matrix, late-in flags, and shift adherence." },
+          { id: "M04", title: "Approvals", route: "/manager/approvals", desc: "Action queue for team leave requests and attendance regularizations." },
+          { id: "M05", title: "Team Reports", route: "/manager/reports", desc: "Department attendance utilization, overtime hours, and leave trend summaries." },
+          { id: "M06", title: "Team Roster", route: "/manager/roster", desc: "Weekly shift allocation, hybrid work schedule, and weekend on-call coverage." }
+        ]
+      },
+      hr: {
+        id: "hr",
+        label: "HR Admin",
+        portalName: "HR Administration",
+        routePrefix: "/hr",
+        persona: {
+          empId: "EMP-008",
+          name: "Kavita Menon",
+          designation: "HR Lead",
+          department: "Human Resources",
+          email: "kavita.menon@nexoratech.in",
+          avatar: "KM"
+        },
+        scopeNote: "Workforce lifecycle, master employee records (120 staff), organization setup, and leave policies.",
+        screens: [
+          { id: "H01", title: "Dashboard", route: "/hr/dashboard", desc: "Workforce headcount (120 Active), onboarding pipeline, and leave liability KPIs." },
+          { id: "H02", title: "Employees", route: "/hr/employees", desc: "Master employee directory with masked bank info and onboarding wizard." },
+          { id: "H03", title: "Employee Lifecycle", route: "/hr/employee-lifecycle", desc: "Individual employment history, probation confirmation, transfers, and exit clearance." },
+          { id: "H04", title: "Organization", route: "/hr/organization", desc: "Departments (5), designations, reporting hierarchy, and Bengaluru/Remote locations." },
+          { id: "H05", title: "Leave Policies", route: "/hr/leave-policies", desc: "Annual leave accruals, carry-forward caps, and encashment rules." },
+          { id: "H06", title: "Leave & Holidays", route: "/hr/leave-holidays", desc: "Company-wide leave ledger and 2026 Karnataka statutory holiday calendar." },
+          { id: "H07", title: "Documents & KYC", route: "/hr/documents", desc: "PAN, Aadhaar, UAN verification status, offer letters, and tax proofs." },
+          { id: "H08", title: "HR Compliance", route: "/hr/compliance", desc: "EPF, ESIC, Professional Tax, and Gratuity eligibility registers." },
+          { id: "H09", title: "HR Reports", route: "/hr/reports", desc: "Headcount demographics, attrition analysis, and monthly attendance lock feed." }
+        ]
+      },
+      payroll: {
+        id: "payroll",
+        label: "Payroll Admin",
+        portalName: "Payroll Operations",
+        routePrefix: "/payroll",
+        persona: {
+          empId: "EMP-011",
+          name: "Vikram Deshmukh",
+          designation: "Payroll Specialist",
+          department: "Payroll & Compliance",
+          email: "vikram.deshmukh@nexoratech.in",
+          avatar: "VD"
+        },
+        scopeNote: "Compensation structures, monthly payroll calculation (₹1,18,40,000), statutory taxes, and payslip publishing.",
+        screens: [
+          { id: "P01", title: "Dashboard", route: "/payroll/dashboard", desc: "Nov 2026 payroll readiness checklist, cut-off countdown, and payout estimate." },
+          { id: "P02", title: "Salary Structures", route: "/payroll/structures", desc: "Standardized CTC templates (Engineering, Leadership, Operations, Intern)." },
+          { id: "P03", title: "Salary Assignments", route: "/payroll/assignments", desc: "Mapping 120 employees to CTC structures, effective dates, and increments." },
+          { id: "P04", title: "Payroll Setup", route: "/payroll/setup", desc: "Pay cycle schedule, EPF/PT/TDS tax slabs, and reimbursement components." },
+          { id: "P05", title: "Arrears & Bonuses", route: "/payroll/adjustments", desc: "One-time variable payouts, performance bonuses, arrears, and LOP deductions." },
+          { id: "P06", title: "Payroll Runs", route: "/payroll/runs", desc: "Step-by-step monthly payroll execution workflow for November 2026." },
+          { id: "P07", title: "Run Worksheet", route: "/payroll/worksheet", desc: "Employee-level audit grid of Gross, EPF, PT, TDS, and Net Payable." },
+          { id: "P08", title: "Payslips", route: "/payroll/payslips", desc: "Batch payslip PDF generation and release control to Employee Portal." },
+          { id: "P09", title: "Statutory Filings", route: "/payroll/statutory", desc: "Monthly EPF ECR, TDS Form 24Q, and Karnataka PT challan summaries." },
+          { id: "P10", title: "Payroll Reports", route: "/payroll/reports", desc: "Payroll register, Oct vs Nov variance report, and bank NEFT advice file." }
+        ]
+      },
+      finance: {
+        id: "finance",
+        label: "Finance Approver",
+        portalName: "Finance & Treasury",
+        routePrefix: "/finance",
+        persona: {
+          empId: "EMP-003",
+          name: "Rajeshwar Iyer",
+          designation: "VP Finance",
+          department: "Finance",
+          email: "rajeshwar.iyer@nexoratech.in",
+          avatar: "RI"
+        },
+        scopeNote: "Independent payroll batch verification, variance sign-off, and bank disbursement authorization.",
+        screens: [
+          { id: "F01", title: "Dashboard", route: "/finance/dashboard", desc: "Pending Nov 2026 batch (₹1,18,40,000), budget variance (+1.2%), and treasury balance." },
+          { id: "F02", title: "Payroll Review", route: "/finance/payroll-review", desc: "Line-item variance audit and formal Approve/Reject sign-off gate." },
+          { id: "F03", title: "Payments", route: "/finance/payments", desc: "NEFT/RTGS bank disbursement batch with masked account checks & 2FA release." },
+          { id: "F04", title: "Approval History", route: "/finance/history", desc: "Immutable log of past monthly payroll authorizations and payment UTRs." },
+          { id: "F05", title: "Finance Reports", route: "/finance/reports", desc: "Department cost-center allocation and ERP Journal Voucher (JV) export." }
+        ]
+      },
+      admin: {
+        id: "admin",
+        label: "Super Admin",
+        portalName: "System Administration",
+        routePrefix: "/admin",
+        persona: {
+          empId: "EMP-001",
+          name: "Sumeet Yadav",
+          designation: "System Administrator",
+          department: "IT & Security",
+          email: "sumeet.yadav@nexoratech.in",
+          avatar: "SY"
+        },
+        scopeNote: "System configuration, RBAC permission boundaries, data masking rules, and security audit logs.",
+        screens: [
+          { id: "A01", title: "Dashboard", route: "/admin/dashboard", desc: "Platform health, 120 provisioned accounts, MFA compliance, and security alerts." },
+          { id: "A02", title: "Users", route: "/admin/users", desc: "User account lifecycle, role mapping, and active/inactive access toggles." },
+          { id: "A03", title: "Access Control", route: "/admin/access-control", desc: "Role-Based Access Control (RBAC) matrix across all 6 roles and modules." },
+          { id: "A04", title: "Company Settings", route: "/admin/company-settings", desc: "Nexora Technologies Pvt. Ltd. legal entity, GSTIN, TAN, and PF/PT codes." },
+          { id: "A05", title: "Payroll Settings", route: "/admin/payroll-settings", desc: "Approval thresholds, PII/Bank masking policy, and payroll lock dates." },
+          { id: "A06", title: "Audit Logs", route: "/admin/audit-logs", desc: "Immutable security trail of role edits, PII unmasking, and payroll approvals." }
+        ]
+      }
+    };
+
+    // Master Sample Employees (Consistent across Employee, Manager, HR, Payroll, Finance, Admin)
+    const EMPLOYEES = [
+      { id: "EMP-042", name: "Aarav Sharma", role: "Senior Software Engineer", dept: "Engineering", manager: "Priya Nair", status: "ACTIVE", ctc: 1440000, gross: 120000, basic: 60000, hra: 30000, special: 30000, pf: 1800, pt: 200, tds: 19550, net: 98450, bankMasked: "HDFC •••• 4821", bankFull: "HDFC 50100394824821", panMasked: "ABCPS••••K", presentDays: 22, lopDays: 0, attendanceToday: "Present (09:24 AM)" },
+      { id: "EMP-056", name: "Rohan Verma", role: "Frontend Engineer", dept: "Engineering", manager: "Priya Nair", status: "ACTIVE", ctc: 1080000, gross: 90000, basic: 45000, hra: 22500, special: 22500, pf: 1800, pt: 200, tds: 9200, net: 78800, bankMasked: "ICICI •••• 9104", bankFull: "ICICI 000901549104", panMasked: "DEFPV••••M", presentDays: 21, lopDays: 1, attendanceToday: "On Leave (SL)" },
+      { id: "EMP-063", name: "Sneha Kulkarni", role: "QA Automation Lead", dept: "Engineering", manager: "Priya Nair", status: "ACTIVE", ctc: 1260000, gross: 105000, basic: 52500, hra: 26250, special: 26250, pf: 1800, pt: 200, tds: 14100, net: 88900, bankMasked: "SBI •••• 3319", bankFull: "SBI 309481723319", panMasked: "GHIPK••••R", presentDays: 22, lopDays: 0, attendanceToday: "Present (09:12 AM)" },
+      { id: "EMP-071", name: "Karthik Subramanian", role: "DevOps Engineer", dept: "Engineering", manager: "Priya Nair", status: "ACTIVE", ctc: 1320000, gross: 110000, basic: 55000, hra: 27500, special: 27500, pf: 1800, pt: 200, tds: 15800, net: 92200, bankMasked: "AXIS •••• 7740", bankFull: "AXIS 91801004827740", panMasked: "JKLPS••••P", presentDays: 22, lopDays: 0, attendanceToday: "Present (09:41 AM)" },
+      { id: "EMP-015", name: "Priya Nair", role: "Engineering Manager", dept: "Engineering", manager: "CTO", status: "ACTIVE", ctc: 2400000, gross: 200000, basic: 100000, hra: 50000, special: 50000, pf: 1800, pt: 200, tds: 42500, net: 155500, bankMasked: "HDFC •••• 1190", bankFull: "HDFC 50100281921190", panMasked: "MNOPN••••L", presentDays: 22, lopDays: 0, attendanceToday: "Present (09:05 AM)" },
+      { id: "EMP-024", name: "Ananya Rao", role: "Senior Product Manager", dept: "Product", manager: "VP Product", status: "ACTIVE", ctc: 2160000, gross: 180000, basic: 90000, hra: 45000, special: 45000, pf: 1800, pt: 200, tds: 36400, net: 141600, bankMasked: "KOTAK •••• 6522", bankFull: "KOTAK 481290486522", panMasked: "QRSPR••••T", presentDays: 22, lopDays: 0, attendanceToday: "Present (09:30 AM)" },
+      { id: "EMP-089", name: "Devika Chatterjee", role: "Enterprise Sales Lead", dept: "Sales", manager: "VP Sales", status: "ACTIVE", ctc: 1560000, gross: 130000, basic: 65000, hra: 32500, special: 32500, pf: 1800, pt: 200, tds: 22100, net: 105900, bankMasked: "ICICI •••• 5088", bankFull: "ICICI 000401925088", panMasked: "TUVPC••••B", presentDays: 22, lopDays: 0, attendanceToday: "Present (09:18 AM)" },
+      { id: "EMP-118", name: "Nikhil Joshi", role: "Backend Engineer", dept: "Engineering", manager: "Priya Nair", status: "DRAFT", ctc: 1140000, gross: 95000, basic: 47500, hra: 23750, special: 23750, pf: 1800, pt: 200, tds: 10400, net: 82600, bankMasked: "HDFC •••• 8834", bankFull: "HDFC 50100481928834", panMasked: "WXYPJ••••N", presentDays: 15, lopDays: 0, attendanceToday: "Present (09:50 AM)" }
+    ];
+
+    // Interactive State
+    let state = {
+      role: "employee",
+      screenId: "E01",
+      period: "Nov 2026",
+      uiState: "normal", // normal | loading | empty | denied
+      unmaskedIds: {},
+      payrollStep: 3, // 1: Attendance Sync, 2: Variable Pay, 3: Tax & Calc Ready, 4: Submitted to Finance
+      financeApproved: false,
+      payoutReleased: false,
+      approvals: [
+        { id: "REQ-204", empId: "EMP-056", name: "Rohan Verma", type: "Sick Leave (SL)", dates: "15 Nov – 16 Nov 2026 (2 Days)", reason: "Viral fever & medical rest", status: "PENDING", appliedOn: "14 Nov 2026" },
+        { id: "REQ-203", empId: "EMP-042", name: "Aarav Sharma", type: "Attendance Regularization", dates: "11 Nov 2026 (09:30 – 18:45)", reason: "Client deployment call from home network", status: "PENDING", appliedOn: "12 Nov 2026" },
+        { id: "REQ-201", empId: "EMP-063", name: "Sneha Kulkarni", type: "Casual Leave (CL)", dates: "04 Nov 2026 (1 Day)", reason: "Personal family work", status: "APPROVED", appliedOn: "01 Nov 2026" },
+        { id: "REQ-198", empId: "EMP-071", name: "Karthik Subramanian", type: "Earned Leave (EL)", dates: "28 Oct – 30 Oct 2026 (3 Days)", reason: "Diwali hometown travel", status: "APPROVED", appliedOn: "15 Oct 2026" }
+      ],
+      auditLogs: [
+        { time: "15 Nov 2026, 18:42 IST", actor: "Vikram Deshmukh (Payroll Admin)", action: "Calculated Nov 2026 Draft Payroll Batch (120 Employees, ₹1,18,40,000)", module: "P06 Payroll Runs", severity: "INFO" },
+        { time: "15 Nov 2026, 16:15 IST", actor: "Kavita Menon (HR Admin)", action: "Locked November Attendance Feed (119 Active + 1 New Joiner)", module: "H09 HR Reports", severity: "INFO" },
+        { time: "14 Nov 2026, 11:20 IST", actor: "Sumeet Yadav (Super Admin)", action: "Enforced Bank Account & PAN Masking Policy across all list tables", module: "A05 Payroll Settings", severity: "SECURITY" },
+        { time: "01 Nov 2026, 10:05 IST", actor: "Rajeshwar Iyer (Finance Approver)", action: "Authorized Oct 2026 NEFT Payout Batch (UTR: HDFCN26305918274)", module: "F03 Payments", severity: "FINANCIAL" }
+      ]
+    };
+
+    // =========================================================================
+    // 2. UTILITY & FORMATTING HELPERS
+    // =========================================================================
+    function formatINR(amount) {
+      return "₹" + Number(amount).toLocaleString("en-IN");
+    }
+
+    function statusBadge(status) {
+      const map = {
+        ACTIVE: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        APPROVED: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        PAID: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        PENDING: "bg-amber-50 text-amber-700 border-amber-200",
+        DRAFT: "bg-slate-100 text-slate-700 border-slate-300",
+        REJECTED: "bg-rose-50 text-rose-700 border-rose-200",
+        INACTIVE: "bg-rose-50 text-rose-700 border-rose-200"
+      };
+      const cls = map[status] || "bg-slate-100 text-slate-700 border-slate-200";
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-wide border ${cls}">${status}</span>`;
+    }
+
+    function showToast(title, message, type = "success") {
+      const container = document.getElementById("toast-container");
+      const colors = {
+        success: "border-emerald-200 bg-white text-slate-900",
+        info: "border-indigo-200 bg-white text-slate-900",
+        warning: "border-amber-200 bg-white text-slate-900"
+      };
+      const iconColors = {
+        success: "text-emerald-600 bg-emerald-50",
+        info: "text-indigo-600 bg-indigo-50",
+        warning: "text-amber-600 bg-amber-50"
+      };
+      const toast = document.createElement("div");
+      toast.className = `pointer-events-auto rounded-xl border ${colors[type]} shadow-lg p-3.5 flex items-start gap-3 transition-all duration-300 transform translate-y-2 opacity-0`;
+      toast.innerHTML = `
+        <div class="w-8 h-8 rounded-lg ${iconColors[type]} flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="text-xs font-semibold text-slate-900">${title}</div>
+          <div class="text-xs text-slate-500 mt-0.5">${message}</div>
+        </div>
+      `;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove("translate-y-2", "opacity-0");
+      });
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function toggleMask(key, label) {
+      state.unmaskedIds[key] = !state.unmaskedIds[key];
+      const actionText = state.unmaskedIds[key] ? `Unmasked ${label}` : `Masked ${label}`;
+      state.auditLogs.unshift({
+        time: "15 Nov 2026, Just now",
+        actor: `${ROLES[state.role].persona.name} (${ROLES[state.role].label})`,
+        action: `${actionText} (Record: ${key})`,
+        module: `${state.screenId} Privacy Control`,
+        severity: "SECURITY"
+      });
+      showToast("Privacy Audit Logged", `${actionText}. Event recorded in Super Admin Audit Log (A06).`, "info");
+      renderMainContent();
+    }
+
+    // =========================================================================
+    // 3. NAVIGATION & SHELL RENDERING
+    // =========================================================================
+    function switchRole(roleKey) {
+      state.role = roleKey;
+      state.screenId = ROLES[roleKey].screens[0].id;
+      state.uiState = "normal";
+      document.getElementById("ui-state-select").value = "normal";
+      renderShell();
+      toggleMobileSidebar(false);
+    }
+
+    function navigateTo(roleKey, screenId) {
+      state.role = roleKey;
+      state.screenId = screenId;
+      renderShell();
+      toggleMobileSidebar(false);
+    }
+
+    function setUiState(newState) {
+      state.uiState = newState;
+      renderMainContent();
+    }
+
+    function changePeriod(val) {
+      state.period = val;
+      showToast("Payroll Period Switched", `Viewing dataset for ${val}.`, "info");
+      renderMainContent();
+    }
+
+    function toggleMobileSidebar(open) {
+      const sb = document.getElementById("sidebar");
+      const bd = document.getElementById("sidebar-backdrop");
+      if (open) {
+        sb.classList.remove("-translate-x-full");
+        bd.classList.remove("hidden");
+      } else {
+        sb.classList.add("-translate-x-full");
+        bd.classList.add("hidden");
+      }
+    }
+
+    function renderShell() {
+      const roleObj = ROLES[state.role];
+      const currentScreen = roleObj.screens.find(s => s.id === state.screenId) || roleObj.screens[0];
+      state.screenId = currentScreen.id;
+
+      // Update Sidebar Role Select
+      document.getElementById("sidebar-role-select").value = state.role;
+
+      // Update Sidebar Persona Meta
+      document.getElementById("sidebar-persona-meta").innerHTML = `
+        <span>${roleObj.persona.name} (${roleObj.persona.empId})</span>
+        <span class="text-indigo-400 font-semibold">${roleObj.screens.length} Screens</span>
+      `;
+
+      // Render Top Role Pills
+      const pillsHtml = Object.values(ROLES).map(r => {
+        const active = r.id === state.role;
+        return `<button onclick="switchRole('${r.id}')" class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${active ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-200/70'}">
+          ${r.label} <span class="opacity-75 font-mono text-[10px]">(${r.screens.length})</span>
+        </button>`;
+      }).join("");
+      document.getElementById("top-role-pills").innerHTML = pillsHtml;
+
+      // Render Sidebar Navigation Items
+      const navHtml = `
+        <div class="px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+          <span>${roleObj.portalName}</span>
+          <span class="font-mono text-slate-500">${roleObj.routePrefix}/*</span>
+        </div>
+        ${roleObj.screens.map(scr => {
+          const isActive = scr.id === state.screenId;
+          return `
+            <button onclick="navigateTo('${roleObj.id}', '${scr.id}')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition-all ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'}">
+              <span class="truncate pr-2">${scr.title}</span>
+              <span class="font-mono text-[10px] px-1.5 py-0.5 rounded ${isActive ? 'bg-indigo-500 text-white' : 'bg-slate-800 text-slate-400'}">${scr.id}</span>
+            </button>
+          `;
+        }).join("")}
+      `;
+      document.getElementById("sidebar-nav").innerHTML = navHtml;
+
+      // Update Header Breadcrumb & User Badge
+      document.getElementById("header-role-crumb").textContent = roleObj.portalName;
+      document.getElementById("header-page-title").textContent = currentScreen.title;
+      document.getElementById("header-page-id").textContent = currentScreen.id;
+      document.getElementById("header-route-pill").textContent = currentScreen.route;
+
+      document.getElementById("header-user-badge").innerHTML = `
+        <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-semibold text-xs flex items-center justify-center border border-indigo-200">
+          ${roleObj.persona.avatar}
+        </div>
+        <div class="hidden sm:block text-left leading-tight">
+          <div class="text-xs font-semibold text-slate-800">${roleObj.persona.name}</div>
+          <div class="text-[11px] text-slate-500">${roleObj.label} • ${roleObj.persona.empId}</div>
+        </div>
+      `;
+
+      renderMainContent();
+    }
+
+    // =========================================================================
+    // 4. GLOBAL SEARCH & 43-SCREEN DIRECTORY
+    // =========================================================================
+    function handleGlobalSearch(query) {
+      const dd = document.getElementById("search-results-dropdown");
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        dd.classList.add("hidden");
+        return;
+      }
+      const matches = [];
+      Object.values(ROLES).forEach(role => {
+        role.screens.forEach(scr => {
+          if (
+            scr.id.toLowerCase().includes(q) ||
+            scr.title.toLowerCase().includes(q) ||
+            scr.desc.toLowerCase().includes(q) ||
+            role.label.toLowerCase().includes(q)
+          ) {
+            matches.push({ role, scr });
+          }
+        });
+      });
+
+      if (matches.length === 0) {
+        dd.innerHTML = `<div class="px-4 py-3 text-xs text-slate-500">No blueprint screens matching "${query}"</div>`;
+      } else {
+        dd.innerHTML = matches.slice(0, 10).map(m => `
+          <button onclick="navigateTo('${m.role.id}', '${m.scr.id}'); document.getElementById('search-results-dropdown').classList.add('hidden'); document.getElementById('global-search-input').value='';" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center justify-between gap-2 border-b border-slate-100 last:border-0">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-slate-800 truncate">${m.scr.title}</div>
+              <div class="text-[11px] text-slate-500 truncate">${m.role.label} • ${m.scr.route}</div>
+            </div>
+            <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">${m.scr.id}</span>
+          </button>
+        `).join("");
+      }
+      dd.classList.remove("hidden");
+    }
+
+    function openScreenDirectoryModal() {
+      const body = document.getElementById("directory-modal-body");
+      body.innerHTML = Object.values(ROLES).map(role => `
+        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50 flex flex-col">
+          <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-200">
+            <div>
+              <div class="text-xs font-bold text-slate-900">${role.label}</div>
+              <div class="text-[11px] text-slate-500">${role.persona.name} (${role.persona.empId})</div>
+            </div>
+            <span class="px-2 py-0.5 text-[11px] font-mono font-semibold bg-indigo-100 text-indigo-800 rounded-full">${role.screens.length} Screens</span>
+          </div>
+          <div class="space-y-1.5 flex-1">
+            ${role.screens.map(s => `
+              <button onclick="navigateTo('${role.id}', '${s.id}'); closeScreenDirectoryModal();" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs hover:bg-white hover:shadow-xs border border-transparent hover:border-slate-200 text-left transition-all ${state.screenId === s.id ? 'bg-indigo-50 border-indigo-200 text-indigo-800 font-semibold' : 'text-slate-700'}">
+                <span class="truncate">${s.title}</span>
+                <span class="font-mono text-[10px] text-slate-500 ml-2">${s.id}</span>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+      document.getElementById("directory-modal").classList.remove("hidden");
+    }
+
+    function closeScreenDirectoryModal() {
+      document.getElementById("directory-modal").classList.add("hidden");
+    }
+
+    // =========================================================================
+    // 5. DRAWER & MODAL CONTROLLERS
+    // =========================================================================
+    function openDrawer(subtitle, title, bodyHtml, footerHtml = "") {
+      document.getElementById("drawer-subtitle").textContent = subtitle;
+      document.getElementById("drawer-title").textContent = title;
+      document.getElementById("drawer-body").innerHTML = bodyHtml;
+      document.getElementById("drawer-footer").innerHTML = footerHtml || `<button onclick="closeDrawer()" class="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">Close Panel</button>`;
+      document.getElementById("drawer-overlay").classList.remove("hidden");
+      document.getElementById("detail-drawer").classList.remove("translate-x-full");
+    }
+
+    function closeDrawer() {
+      document.getElementById("drawer-overlay").classList.add("hidden");
+      document.getElementById("detail-drawer").classList.add("translate-x-full");
+    }
+
+    function openModal(title, bodyHtml, footerHtml) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-body").innerHTML = bodyHtml;
+      document.getElementById("modal-footer").innerHTML = footerHtml;
+      document.getElementById("modal-overlay").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("modal-overlay").classList.add("hidden");
+    }
+
+    // =========================================================================
+    // 6. STANDARDIZED SCREEN HEADER & INTERFACE STATES
+    // =========================================================================
+    function renderPageHeader(screen, roleObj, primaryActionHtml = "") {
+      return `
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 text-xs font-mono font-semibold rounded bg-indigo-600 text-white">${screen.id}</span>
+                <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">${screen.title}</h1>
+                <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">${roleObj.label} Boundary</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600">${screen.desc}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              ${primaryActionHtml}
+            </div>
+          </div>
+          <div class="mt-3.5 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+            <div class="flex items-center gap-2">
+              <span class="font-semibold text-slate-700">Access Scope:</span>
+              <span>${roleObj.scopeNote}</span>
+            </div>
+            <div class="font-mono text-slate-400">Period: ${state.period} • Nexora Technologies (120 Staff)</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInterfaceStateFallback(screen, roleObj) {
+      if (state.uiState === "loading") {
+        return `
+          ${renderPageHeader(screen, roleObj)}
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${[1,2,3,4].map(() => `
+              <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
+                <div class="skeleton h-3 w-24"></div>
+                <div class="skeleton h-7 w-32"></div>
+                <div class="skeleton h-3 w-20"></div>
+              </div>
+            `).join("")}
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
+            <div class="flex justify-between">
+              <div class="skeleton h-5 w-48"></div>
+              <div class="skeleton h-8 w-32"></div>
+            </div>
+            ${[1,2,3,4,5].map(() => `<div class="skeleton h-10 w-full"></div>`).join("")}
+          </div>
+        `;
+      }
+      if (state.uiState === "empty") {
+        return `
+          ${renderPageHeader(screen, roleObj)}
+          <div class="bg-white rounded-xl border border-slate-200 p-12 text-center max-w-2xl mx-auto my-6">
+            <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center mx-auto mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
+            </div>
+            <h3 class="text-base font-semibold text-slate-900">No Records Found for ${state.period}</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1.5">This demonstrates the standardized Blueprint Empty State for screen <span class="font-mono font-semibold">${screen.id}</span> when no transactions match the active filter.</p>
+            <button onclick="setUiState('normal'); document.getElementById('ui-state-select').value='normal';" class="mt-5 px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700">Restore Populated Data</button>
+          </div>
+        `;
+      }
+      if (state.uiState === "denied") {
+        return `
+          ${renderPageHeader(screen, roleObj)}
+          <div class="bg-white rounded-xl border border-rose-200 p-12 text-center max-w-2xl mx-auto my-6">
+            <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-4 border border-rose-200">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            </div>
+            <h3 class="text-base font-semibold text-slate-900">403 — Permission Boundary Enforced</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5">Demonstrating the Blueprint Permission-Denied State: Backend authorization prevents unauthorized cross-role access on <span class="font-mono font-semibold">${screen.route}</span>.</p>
+            <button onclick="setUiState('normal'); document.getElementById('ui-state-select').value='normal';" class="mt-5 px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-lg hover:bg-slate-800">Return to Authorized View</button>
+          </div>
+        `;
+      }
+      return null;
+    }
+
+    function kpiCard(label, value, subtext, badgeHtml = "") {
+      return `
+        <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-slate-500">${label}</span>
+            ${badgeHtml}
+          </div>
+          <div class="text-xl sm:text-2xl font-bold text-slate-900 mt-2 tabular-nums tracking-tight">${value}</div>
+          <div class="text-[11px] text-slate-500 mt-1.5">${subtext}</div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. ROLE-BY-ROLE SCREEN RENDERERS (ALL 43 SCREENS)
+    // =========================================================================
+    function renderMainContent() {
+      const roleObj = ROLES[state.role];
+      const screen = roleObj.screens.find(s => s.id === state.screenId) || roleObj.screens[0];
+      const container = document.getElementById("main-content");
+
+      const fallback = renderInterfaceStateFallback(screen, roleObj);
+      if (fallback) {
+        container.innerHTML = fallback;
+        return;
+      }
+
+      if (state.role === "employee") container.innerHTML = renderEmployeeScreen(screen, roleObj);
+      else if (state.role === "manager") container.innerHTML = renderManagerScreen(screen, roleObj);
+      else if (state.role === "hr") container.innerHTML = renderHrScreen(screen, roleObj);
+      else if (state.role === "payroll") container.innerHTML = renderPayrollScreen(screen, roleObj);
+      else if (state.role === "finance") container.innerHTML = renderFinanceScreen(screen, roleObj);
+      else if (state.role === "admin") container.innerHTML = renderAdminScreen(screen, roleObj);
+    }
+
+    // -------------------------------------------------------------------------
+    // A. EMPLOYEE PORTAL (E01 - E07)
+    // -------------------------------------------------------------------------
+    function renderEmployeeScreen(screen, roleObj) {
+      const p = roleObj.persona;
+      const aarav = EMPLOYEES[0];
+
+      if (screen.id === "E01") {
+        return `
+          ${renderPageHeader(screen, roleObj, `
+            <button onclick="openApplyLeaveDrawer()" class="px-3.5 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700 shadow-2xs">+ Apply Leave</button>
+            <button onclick="navigateTo('employee', 'E05')" class="px-3.5 py-2 bg-white text-slate-700 border border-slate-300 text-xs font-semibold rounded-lg hover:bg-slate-50">View Payslips</button>
+          `)}
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${kpiCard("Oct 2026 Net Paid", formatINR(aarav.net), "Credited to HDFC •••• 4821", statusBadge("PAID"))}
+            ${kpiCard("Nov 2026 Est. Net", formatINR(aarav.net), "22/22 Working Days • 0 LOP", statusBadge("DRAFT"))}
+            ${kpiCard("Leave Balance", "14.5 Days", "6 CL • 4.5 SL • 4 EL available", statusBadge("ACTIVE"))}
+            ${kpiCard("Today's Punch", "09:24 AM", "Bengaluru HQ • Shift: 09:30–18:30", `<span class="text-[11px] font-semibold text-emerald-600">In Office</span>`)}
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 overflow-hidden">
+              <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h2 class="text-sm font-semibold text-slate-900">Recent Payslip Statements</h2>
+                <button onclick="navigateTo('employee', 'E05')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">All Payslips →</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500">
+                      <th class="py-3 px-4">Pay Period</th>
+                      <th class="py-3 px-4">Gross Earnings</th>
+                      <th class="py-3 px-4">Deductions (PF/PT/TDS)</th>
+                      <th class="py-3 px-4">Net Pay</th>
+                      <th class="py-3 px-4">Status</th>
+                      <th class="py-3 px-4 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-xs">
+                    <tr>
+                      <td class="py-3.5 px-4 font-semibold text-slate-900">November 2026</td>
+                      <td class="py-3.5 px-4 tabular-nums">₹1,20,000</td>
+                      <td class="py-3.5 px-4 tabular-nums text-slate-600">₹21,550</td>
+                      <td class="py-3.5 px-4 font-bold tabular-nums text-slate-900">₹98,450</td>
+                      <td class="py-3.5 px-4">${state.payoutReleased ? statusBadge("PAID") : statusBadge("PENDING")}</td>
+                      <td class="py-3.5 px-4 text-right"><button onclick="openPayslipDrawer('November 2026')" class="text-indigo-600 font-semibold hover:underline">Preview</button></td>
+                    </tr>
+                    <tr>
+                      <td class="py-3.5 px-4 font-semibold text-slate-900">October 2026</td>
+                      <td class="py-3.5 px-4 tabular-nums">₹1,20,000</td>
+                      <td class="py-3.5 px-4 tabular-nums text-slate-600">₹21,550</td>
+                      <td class="py-3.5 px-4 font-bold tabular-nums text-slate-900">₹98,450</td>
+                      <td class="py-3.5 px-4">${statusBadge("PAID")}</td>
+                      <td class="py-3.5 px-4 text-right"><button onclick="openPayslipDrawer('October 2026')" class="text-indigo-600 font-semibold hover:underline">Download PDF</button></td>
+                    </tr>
+                    <tr>
+                      <td class="py-3.5 px-4 font-semibold text-slate-900">September 2026</td>
+                      <td class="py-3.5 px-4 tabular-nums">₹1,20,000</td>
+                      <td class="py-3.5 px-4 tabular-nums text-slate-600">₹21,550</td>
+                      <td class="py-3.5 px-4 font-bold tabular-nums text-slate-900">₹98,450</td>
+                      <td class="py-3.5 px-4">${statusBadge("PAID")}</td>
+                      <td class="py-3.5 px-4 text-right"><button onclick="openPayslipDrawer('September 2026')" class="text-indigo-600 font-semibold hover:underline">Download PDF</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-semibold text-slate-900">My Leave & Regularization</h2>
+                <span class="text-xs text-slate-500">Manager: Priya Nair</span>
+              </div>
+              <div class="space-y-3">
+                ${state.approvals.filter(a => a.empId === "EMP-042").map(req => `
+                  <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/70 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-semibold text-slate-800">${req.type}</span>
+                      ${statusBadge(req.status)}
+                    </div>
+                    <div class="text-[11px] text-slate-600">${req.dates}</div>
+                    <div class="text-[11px] text-slate-500">${req.reason}</div>
+                  </div>
+                `).join("")}
+              </div>
+              <button onclick="navigateTo('employee', 'E03')" class="w-full py-2 text-xs font-semibold text-indigo-600 bg-indigo-50 rounded-lg hover:bg-indigo-100">Open Attendance Timesheet (E03)</button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (screen.id === "E02") {
+        const unmasked = state.unmaskedIds["EMP-042-SELF"];
+        return `
+          ${renderPageHeader(screen, roleObj, `
+            <button onclick="openDrawer('PROFILE UPDATE REQUEST', 'Request KYC / Bank Change', '<p class=\\'text-xs text-slate-600\\'>Changes to PAN or Bank Account require HR Admin (Kavita Menon) verification with cancelled cheque upload.</p><div class=\\'space-y-3 mt-3\\'><div><label class=\\'block text-xs font-semibold text-slate-700 mb-1\\'>Field to Update</label><select class=\\'w-full border border-slate-300 rounded-lg px-3 py-2 text-xs\\'><option>Primary Salary Bank Account</option><option>Emergency Contact Number</option><option>Current Residential Address</option></select></div><div><label class=\\'block text-xs font-semibold text-slate-700 mb-1\\'>New Value / IFSC</label><input type=\\'text\\' placeholder=\\'Enter updated detail...\\' class=\\'w-full border border-slate-300 rounded-lg px-3 py-2 text-xs\\'/></div></div>', '<button onclick=\\'closeDrawer()\\' class=\\'px-3 py-2 text-xs border border-slate-300 rounded-lg\\'>Cancel</button><button onclick=\\'closeDrawer(); showToast(&quot;Update Request Submitted&quot;, &quot;Sent to HR Admin (H07) for verification.&quot;)\\' class=\\'px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg\\'>Submit Request</button>')" class="px-3.5 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700">Request Profile Update</button>
+          `)}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h2 class="text-sm font-semibold text-slate-900">Employment & Personal Details</h2>
+                ${statusBadge("ACTIVE")}
+              </div>
+              <dl class="grid grid-cols-2 gap-4 text-xs">
+                <div><dt class="text-slate-500">Full Name</dt><dd class="font-semibold text-slate-900 mt-0.5">Aarav Sharma</dd></div>
+                <div><dt class="text-slate-500">Employee Code</dt><dd class="font-mono font-semibold text-slate-900 mt-0.5">EMP-042</dd></div>
+                <div><dt class="text-slate-500">Department</dt><dd class="font-semibold text-slate-900 mt-0.5">Engineering</dd></div>
+                <div><dt class="text-slate-500">Designation</dt><dd class="font-semibold text-slate-900 mt-0.5">Senior Software Engineer</dd></div>
+                <div><dt class="text-slate-500">Reporting Manager</dt><dd class="font-semibold text-slate-900 mt-0.5">Priya Nair (EMP-015)</dd></div>
+                <div><dt class="text-slate-500">Date of Joining</dt><dd class="font-semibold text-slate-900 mt-0.5">14 Mar 2024</dd></div>
+                <div><dt class="text-slate-500">Work Email</dt><dd class="font-semibold text-slate-900 mt-0.5">aarav.sharma@nexoratech.in</dd></div>
+                <div><dt class="text-slate-500">Base Location</dt><dd class="font-semibold text-slate-900 mt-0.5">Bengaluru, Karnataka</dd></div>
+              </dl>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                  <h2 class="text-sm font-semibold text-slate-900">Masked Banking & Statutory Identifiers</h2>
+                  <p class="text-[11px] text-slate-500">Protected per Blueprint Global Rule #4</p>
+                </div>
+                <button onclick="toggleMask('EMP-042-SELF', 'Personal Bank & PAN')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 hover:bg-slate-50">
+                  ${unmasked ? "Mask Details" : "Unmask (Logged)"}
+                </button>
+              </div>
+              <dl class="space-y-3 text-xs">
+                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 flex justify-between items-center">
+                  <div>
+                    <div class="text-slate-500">Salary Disbursement Bank</div>
+                    <div class="font-mono font-semibold text-slate-900 mt-0.5">${unmasked ? p.bankFull : p.bankMasked}</div>
+                  </div>
+                  ${statusBadge("APPROVED")}
+                </div>
+                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 flex justify-between items-center">
+                  <div>
+                    <div class="text-slate-500">Permanent Account Number (PAN)</div>
+                    <div class="font-mono font-semibold text-slate-900 mt-0.5">${unmasked ? p.panFull : p.panMasked}</div>
+                  </div>
+                  ${statusBadge("APPROVED")}
+                </div>
+                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 flex justify-between items-center">
+                  <div>
+                    <div class="text-slate-500">EPF Universal Account Number (UAN)</div>
+                    <div class="font-mono font-semibold text-slate-900 mt-0.5">${unmasked ? "100948297812" : p.uanMasked}</div>
+                  </div>
+                  ${statusBadge("ACTIVE")}
+                </div>
+              </dl>
+            </div>
+          </div>
+        `;
+      }
+
+      if (screen.id === "E03") {
+        const days = [
+          { d: "14 Nov (Sat)", in: "-", out: "-", hrs: "0h 00m", st: "WEEKEND" },
+          { d: "13 Nov (Fri)", in: "09:21 AM", out: "06:42 PM", hrs: "9h 21m", st: "APPROVED" },
+          { d: "12 Nov (Thu)", in: "09:18 AM", out: "06:35 PM", hrs: "9h 17m", st: "APPROVED" },
+          { d: "11 Nov (Wed)", in: "Missing", out: "06:45 PM", hrs: "9h 15m", st: "PENDING" },
+          { d: "10 Nov (Tue)", in: "09:28 AM", out: "06:31 PM", hrs: "9h 03m", st: "APPROVED" }
+        ];
+        return `
+          ${renderPageHeader(screen, roleObj, `
+            <button onclick="openDrawer('ATTENDANCE REGULARIZATION', 'Regularize Missed Punch', '<div class=\\'space-y-3 text-xs\\'><div><label class=\\'block font-semibold text-slate-700 mb-1\\'>Date</label><input type=\\'date\\' value=\\'2026-11-11\\' class=\\'w-full border border-slate-300 rounded-lg px-3 py-2\\'/></div><div class=\\'grid grid-cols-2 gap-3\\'><div><label class=\\'block font-semibold text-slate-700 mb-1\\'>Check-In</label><input type=\\'time\\' value=\\'09:30\\' class=\\'w-full border border-slate-300 rounded-lg px-3 py-2\\'/></div><div><label class=\\'block font-semibold text-slate-700 mb-1\\'>Check-Out</label><input type=\\'time\\' value=\\'18:45\\' class=\\'w-full border border-slate-300 rounded-lg px-3 py-2\\'/></div></div><div><label class=\\'block font-semibold text-slate-700 mb-1\\'>Reason for Manager (Priya Nair)</label><textarea rows=\\'3\\' class=\\'w-full border border-slate-300 rounded-lg px-3 py-2\\'>Remote client deployment call</textarea></div></div>', '<button onclick=\\'closeDrawer()\\' class=\\'px-3 py-2 text-xs border border-slate-300 rounded-lg\\'>Cancel</button><button onclick=\\'closeDrawer(); showToast(&quot;Regularization Sent&quot;, &quot;Routed to Priya Nair (M04 Approvals).&quot;)\\' class=\\'px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg\\'>Submit to Manager</button>')" class="px-3.5 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700">Regularize Punch</button>
+          `)}
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            ${kpiCard("Payable Days (Nov 2026)", "22 / 22 Days", "0 Loss of Pay (LOP) days")}
+            ${kpiCard("Avg. Working Hours", "9h 14m", "Policy minimum: 8h 30m / day")}
+            ${kpiCard("Pending Regularizations", "1 Request", "11 Nov 2026 awaiting Priya Nair", statusBadge("PENDING"))}
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-slate-900">Daily Attendance Log — November 2026</h2>
+              <span class="text-xs text-slate-500">Biometric + Web Clock Sync</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500">
+                    <th class="py-3 px-4">Date</th>
+                    <th class="py-3 px-4">First In</th>
+                    <th class="py-3 px-4">Last Out</th>
+                    <th class="py-3 px-4">Effective Hours</th>
+                    <th class="py-3 px-4">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${days.map(row => `
+                    <tr>
+                      <td class="py-3 px-4 font-semibold text-slate-900">${row.d}</td>
+                      <td class="py-3 px-4 font-mono ${row.in === 'Missing' ? 'text-rose-600 font-semibold' : ''}">${row.in}</td>
+                      <td class="py-3 px-4 font-mono">${row.out}</td>
+                      <td class="py-3 px-4 tabular-nums">${row.hrs}</td>
+                      <td class="py-3 px-4">${row.st === 'WEEKEND' ? '<span class="text-[11px] text-slate-400 font-medium">WEEKLY OFF</span>' : statusBadge(row.st)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      if (screen.id === "E04") {
+        return `
+          ${renderPageHeader(screen, roleObj, `
+            <button onclick="openApplyLeaveDrawer()" class="px-3.5 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700">+ Apply for Leave</button>
+          `)}
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            ${kpiCard("Casual Leave (CL)", "6.0 Days", "Accrued: 12 / yr • Used: 6")}
+            ${kpiCard("Sick Leave (SL)", "4.5 Days", "Accrued: 6 / yr • Used: 1.5")}
+            ${kpiCard("Earned / Privilege Leave (EL)", "4.0 Days", "Carry-forward eligible up to 30 days")}
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200">
+              <h2 class="text-sm font-semibold text-slate-900">My Leave Applications</h2>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500">
+                    <th class="py-3 px-4">Request ID</th>
+                    <th class="py-3 px-4">Leave Type</th>
+                    <th class="py-3 px-4">Duration</th>
+                    <th class="py-3 px-4">Approver</th>
+                    <th class="py-3 px-4">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr><td class="py-3 px-4 font-mono">LV-108</td><td class="py-3 px-4 font-semibold">Casual Leave (CL)</td><td class="py-3 px-4">20 Nov 2026 (1 Day)</td><td class="py-3 px-4">Priya Nair</td><td class="py-3 px-4">${statusBadge("PENDING")}</td></tr>
+                  <tr><td class="py-3 px-4 font-mono">LV-094</td><td class="py-3 px-4 font-semibold">Earned Leave (EL)</td><td class="py-3 px-4">12 Oct – 14 Oct 2026 (3 Days)</td><td class="py-3 px-4">Priya Nair</td><td class="py-3 px-4">${statusBadge("APPROVED")}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      if (screen.id === "E05") {
+        return `
+          ${renderPageHeader(screen, roleObj)}
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-slate-900">Monthly Payslip Archive — FY 2026–27</h2>
+              <span class="text-xs text-slate-500">Currency: INR (₹)</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500">
+                    <th class="py-3 px-4">Month</th>
+                    <th class="py-3 px-4">Gross Pay</th>
+                    <th class="py-3 px-4">EPF (Employee)</th>
+                    <th class="py-3 px-4">Prof. Tax</th>
+                    <th class="py-3 px-4">Income Tax (TDS)</th>
+                    <th class="py-3 px-4">Net Take-Home</th>
+                    <th class="py-3 px-4">Status</th>
+                    <th class="py-3 px-4 text-right">Payslip</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 tabular-nums">
+                  ${["November 2026", "October 2026", "September 2026", "August 2026"].map((m, idx) => `
+                    <tr>
+                      <td class="py-3.5 px-4 font-semibold text-slate-900">${m}</td>
+                      <td class="py-3.5 px-4">₹1,20,000</td>
+                      <td class="py-3.5 px-4 text-slate-600">₹1,800</td>
+                      <td class="py-3.5 px-4 text-slate-600">₹200</td>
+                      <td class="py-3.5 px-4 text-slate-600">₹19,550</td>
+                      <td class="py-3.5 px-4 font-bold text-slate-900">₹98,450</td>
+                      <td class="py-3.5 px-4">${idx === 0 && !state.payoutReleased ? statusBadge("DRAFT") : statusBadge("PAID")}</td>
+                      <td class="py-3.5 px-4 text-right">
+                        <button onclick="openPayslipDrawer('${m}')" class="px-2.5 py-1 bg-indigo-50 text-indigo-700 font-semibold rounded hover:bg-indigo-100">View Breakdown</button>
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      if (screen.id === "E06") {
+        return `
+          ${renderPageHeader(screen, roleObj)}
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            ${kpiCard("Annual Cost to Company (CTC)", "₹14,40,000", "Effective from 01 Apr 2026", statusBadge("ACTIVE"))}
+            ${kpiCard("Monthly Gross Earnings", "₹1,20,000", "Basic + HRA + Special Allowance")}
+            ${kpiCard("Monthly Net Take-Home", "₹98,450", "After ₹21,550 statutory & tax deductions")}
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-xl border border-slate-200 p-5">
+              <h3 class="text-sm font-semibold text-slate-900 pb-3 border-b border-slate-100">Monthly Earnings Components</h3>
+              <div class="divide-y divide-slate-100 text-xs mt-2 tabular-nums">
+                <div class="py-2.5 flex justify-between"><span>Basic Salary (50% of Gross)</span><span class="font-semibold">₹60,000</span></div>
+                <div class="py-2.5 flex justify-between"><span>House Rent Allowance (HRA - 50% of Basic)</span><span class="font-semibold">₹30,000</span></div>
+                <div class="py-2.5 flex justify-between"><span>Special & Skill Allowance</span><span class="font-semibold">₹30,000</span></div>
+                <div class="py-3 flex justify-between font-bold text-slate-900 bg-slate-50 px-2 rounded"><span>Total Monthly Gross</span><span>₹1,20,000</span></div>
+              </div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-5">
+              <h3 class="text-sm font-semibold text-slate-900 pb-3 border-b border-slate-100">Monthly Deductions & Employer Contributions</h3>
+              <div class="divide-y divide-slate-100 text-xs mt-2 tabular-nums">
+                <div class="py-2.5 flex justify-between"><span>Employee Provident Fund (EPF @ 12% capped)</span><span class="font-semibold text-rose-600">- ₹1,800</span></div>
+                <div class="py-2.5 flex justify-between"><span>Karnataka Professional Tax (PT)</span><span class="font-semibold text-rose-600">- ₹200</span></div>
+                <div class="py-2.5 flex justify-between"><span>Income Tax Deducted at Source (TDS - New Regime)</span><span class="font-semibold text-rose-600">- ₹19,550</span></div>
+                <div class="py-3 flex justify-between font-bold text-emerald-700 bg-emerald-50/70 px-2 rounded"><span>Net Bank Transfer (HDFC •••• 4821)</span><span>₹98,450</span></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // E07 Notifications
+      return `
+        ${renderPageHeader(screen, roleObj, `
+          <button onclick="showToast('Notifications Cleared', 'All unread notifications marked as read.', 'info')" class="px-3.5 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-50">Mark All Read</button>
+        `)}
+        <div class="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
+          ${[
+            { title: "October 2026 Payslip Published", desc: "Your net pay of ₹98,450 was credited to HDFC •••• 4821 (UTR: HDFCN26305918274).", time: "01 Nov 2026 • 10:30 AM", badge: "PAID" },
+            { title: "Attendance Regularization Routed", desc: "Your punch correction for 11 Nov 2026 is pending approval with Priya Nair.", time: "12 Nov 2026 • 09:15 AM", badge: "PENDING" },
+            { title: "IT Declaration Proof Submission Window", desc: "Upload Section 80C / HRA rent receipts before 10 Dec 2026 to avoid higher Q4 TDS.", time: "10 Nov 2026 • 02:00 PM", badge: "ACTIVE" }
+          ].map(n => `
+            <div class="p-4 sm:p-5 flex items-start justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs sm:text-sm font-semibold text-slate-900">${n.title}</span>
+                  ${statusBadge(n.badge)}
+                </div>
+                <p class="text-xs text-slate-600">${n.desc}</p>
+                <div class="text-[11px] text-slate-400">${n.time}</div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // B. MANAGER PORTAL (M01 - M06)
+    // -------------------------------------------------------------------------
+    function renderManagerScreen(screen, roleObj) {
+      const team = EMPLOYEES.filter(e => e.manager === "Priya Nair");
+      const pendingCount = state.approvals.filter(a => a.status === "PENDING").length;
+
+      if (screen.id === "M01") {
+        return `
+          ${renderPageHeader(screen, roleObj, `
+            <button onclick="navigateTo('manager', 'M04')" class="px-3.5 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700">Review Pending Approvals (${pendingCount})</button>
+          `)}
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${kpiCard("Assigned Team Size", "14 Engineers", "Engineering Pod • Bengaluru")}
+            ${kpiCard("Present Today", "13 / 14", "1 on approved Sick Leave (Rohan Verma)", statusBadge("ACTIVE"))}
+            ${kpiCard("Pending Approvals", `${pendingCount} Requests`, "Leave & punch corrections due today", statusBadge("PENDING"))}
+            ${kpiCard("Nov Attendance Lock", "18 Nov 2026", "Cut-off for Payroll Admin sync")}
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-slate-900">Team Action Queue (M04 Preview)</h2>
+              <button onclick="navigateTo('manager', 'M04')" class="text-xs font-semibold text-indigo-600">Open Full Approvals Queue →</button>
+            </div>
+            ${renderApprovalsTable(true)}
+          </div>
+        `;
+      }
+
+      if (screen.id === "M02") {
+        return `
+          ${renderPageHeader(screen, roleObj)}
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-slate-900">Priya Nair's Direct Reports (Showing Key Members of 14)</h2>
+              <span class="text-xs text-slate-500">Salary/Bank details hidden per Manager RBAC</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500">
+                    <th class="py-3 px-4">Employee</th>
+                    <th class="py-3 px-4">Designation</th>
+                    <th class="py-3 px-4">Today's Status</th>
+                    <th class="py-3 px-4">Nov Present Days</th>
+                    <th class="py-3 px-4">Status</th>
+                    <th class="py-3 px-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${team.map(emp => `
+                    <tr>
+                      <td class="py-3.5 px-4 font-semibold text-slate-900">${emp.name} <span class="font-mono text-[11px] text-slate-400">(${emp.id})</span></td>
+                      <td class="py-3.5 px-4 text-slate-600">${emp.role}</td>
+                      <td class="py-3.5 px-4">${emp.attendanceToday}</td>
+                      <td class="py-3.5 px-4 tabular-nums">${emp.presentDays} / 22 Days</td>
+                      <td class="py-3.5 px-4">${statusBadge(emp.status)}</td>
+                      <td class="py-3.5 px-4 text-right">
+                        <button onclick="openEmployeeDrawer('${emp.id}', false)" class="text-indigo-600 font-semibold hover:underline">Team Summary</button>
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      if (screen.id === "M03") {
+        return `
+          ${renderPageHeader(screen, roleObj)}
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-slate-900">Team Attendance Matrix — November 2026</h2>
+              <span class="text-xs text-slate-500">P = Present • L = Leave • M = Missed Punch</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500">
+                    <th class="py-3 px-4">Team Member</th>
+                    <th class="py-3 px-3 text-center">10 Nov</th>
+                    <th class="py-3 px-3 text-center">11 Nov</th>
+                    <th class="py-3 px-3 text-center">12 Nov</th>
+                    <th class="py-3 px-3 text-center">13 Nov</th>
+                    <th class="py-3 px-3 text-center">15 Nov</th>
+                    <th class="py-3 px-4 text-right">LOP Days</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${team.map(emp => `
+                    <tr>
+                      <td class="py-3 px-4 font-semibold text-slate-900">${emp.name}</td>
+                      <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono">P</span></td>
+                      <td class="py-3 px-3 text-center">${emp.id === 'EMP-042' ? '<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-mono" title="Regularization Pending">M</span>' : '<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono">P</span>'}</td>
+                      <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono">P</span></td>
+                      <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono">P</span></td>
+                      <td class="py-3 px-3 text-center">${emp.id === 'EMP-056' ? '<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-mono">SL</span>' : '<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono">P</span>'}</td>
+                      <td class="py-3 px-4 text-right font-mono font-semibold">${emp.lopDays}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      if (screen.id === "M04") {
+        return `
+          ${renderPageHeader(screen, roleObj)}
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200">
+              <h2 class="text-sm font-semibold text-slate-900">Team Leave & Regularization Approval Queue</h2>
+            </div>
+            ${renderApprovalsTable(false)}
+          </div>
+        `;
+      }
+
+      if (screen.id === "M05") {
+        return `
+          ${renderPageHeader(screen, roleObj)}
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${kpiCard("Team Attendance Rate", "96.8%", "+1.4% vs October 2026")}
+            ${kpiCard("Total Team Leave Days (Nov)", "6 Days", "4 Sick • 2 Casual")}
+            ${kpiCard("Unapproved LOP Impact", "1 Day", "Rohan Verma (Pending SL approval)")}
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-5">
+            <h3 class="text-sm font-semibold text-slate-900 mb-4">Weekly Engineering Attendance Utilization</h3>
+            <div class="space-y-3 text-xs">
+              ${[
+                { w: "Week 1 (02–06 Nov)", pct: 98 },
+                { w: "Week 2 (09–13 Nov)", pct: 95 },
+                { w: "Week 3 (15 Nov MTD)", pct: 93 }
+              ].map(item => `
+                <div>
+                  <div class="flex justify-between mb-1"><span class="font-medium text-slate-700">${item.w}</span><span class="font-bold">${item.pct}%</span></div>
+                  <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden"><div class="bg-indigo-600 h-full rounded-full" style="width:${item.pct}%"></div></div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      // M06 Team Roster
+      return `
+        ${renderPageHeader(screen, roleObj)}
+        <div class="bg-white rounded-xl border border-slate-200 p-5">
+          <h3 class="text-sm font-semibold text-slate-900 mb-3">Engineering Hybrid & On-Call Shift Schedule (Nov 2026)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+              <div class="font-semibold text-slate-900">Core Product Pod (Aarav, Sneha)</div>
+              <div class="text-slate-500 mt-1">Shift: General (09:30 AM – 06:30 PM IST)</div>
+              <div class="mt-2">${statusBadge("ACTIVE")}</div>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+              <div class="font-semibold text-slate-900">Platform & DevOps (Karthik)</div>
+              <div class="text-slate-500 mt-1">Weekend Production On-Call Rotation</div>
+              <div class="mt-2">${statusBadge("ACTIVE")}</div>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+              <div class="font-semibold text-slate-900">Onboarding Buddy (Nikhil Joshi)</div>
+              <div class="text-slate-500 mt-1">Mentor: Aarav Sharma (EMP-042)</div>
+              <div class="mt-2">${statusBadge("DRAFT")}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderApprovalsTable(compact) {
+      const list = compact ? state.approvals.slice(0, 3) : state.approvals;
+      return `
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500">
+                <th class="py-3 px-4">Req ID</th>
+                <th class="py-3 px-4">Employee</th>
+                <th class="py-3 px-4">Request Type</th>
+                <th class="py-3 px-4">Dates / Window</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Decision</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${list.map(req => `
+                <tr>
+                  <td class="py-3 px-4 font-mono">${req.id}</td>
+                  <td class="py-3 px-4 font-semibold text-slate-900">${req.name} <span class="text-slate-400 font-mono">(${req.empId})</span></td>
+                  <td class="py-3 px-4">${req.type}</td>
+                  <td class="py-3 px-4 text-slate-600">${req.dates}</td>
+                  <td class="py-3 px-4">${statusBadge(req.status)}</td>
+                  <td class="py-3 px-4 text-right space-x-1.5">
+                    ${req.status === "PENDING" ? `
+                      <button onclick="decideApproval('${req.id}', 'APPROVED')" class="px-2.5 py-1 bg-emerald-600 text-white font-semibold rounded hover:bg-emerald-700">Approve</button>
+                      <button onclick="decideApproval('${req.id}', 'REJECTED')" class="px-2.5 py-1 bg-rose-50 text-rose-700 border border-rose-200 font-semibold rounded hover:bg-rose-100">Reject</button>
+                    ` : `<span class="text-slate-400 italic">Recorded</span>`}
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function decideApproval(reqId, decision) {
+      const item = state.approvals.find(a => a.id === reqId);
+      if (item) {
+        item.status = decision;
+        showToast(`Request ${decision}`, `${item.id} (${item.name}) marked as ${decision}. Attendance sync updated.`);
+        renderMainContent();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // C. HR ADMIN PORTAL (H01 - H09)
+    // -------------------------------------------------------------------------
+    function renderHrScreen(screen, roleObj) {
+      if (screen.id === "H01") {
+        return `
+          ${renderPageHeader(screen, roleObj, `
+            <button onclick="openAddEmployeeDrawer()" class="px-3.5 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700">+ Onboard Employee</button>
+          `)}
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${kpiCard("Total Headcount", "120 Employees", "119 Active • 1 Draft Onboarding", statusBadge("ACTIVE"))}
+            ${kpiCard("New Joiners (Nov)", "2 Employees", "Nikhil Joshi (EMP-118) in KYC review")}
+            ${kpiCard("KYC & Bank Verified", "119 / 120", "99.2% payroll-ready master profiles")}
+            ${kpiCard("Attendance Feed Status", "Locked for Nov", "Synced to Payroll Admin (P06)", statusBadge("APPROVED"))}
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-slate-900">Department Headcount Breakdown (120 Total)</h2>
+              <button onclick="navigateTo('hr', 'H02')" class="text-xs font-semibold text-indigo-600">Open Full Directory (H02) →</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 text-center">
+              ${[
+                { dept: "Engineering", count: 58 },
+                { dept: "Sales & Growth", count: 24 },
+                { dept: "Product & Design", count: 16 },
+                { dept: "Operations & HR", count: 12 },
+                { dept: "Finance & Legal", count: 10 }
+              ].map(d => `
+                <div class="p-4">
+                  <div class="text-xs text-slate-500">${d.dept}</div>
+                  <div class="text-xl font-bold text-slate-900 mt-1 tabular-nums">${d.count}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (screen.id === "H02") {
+        return `
+          ${renderPageHeader(screen, roleObj, `
+            <button onclick="openAddEmployeeDrawer()" class="px-3.5 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700">+ Add New Employee</button>
+          `)}
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-semibold text-slate-900">Master Employee Directory (Showing 8 Representative Records of 120)</h2>
+              <span class="text-xs text-slate-500">Sensitive Bank & PAN fields masked by default</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500">
+                    <th class="py-3 px-4">Emp ID</th>
+                    <th class="py-3 px-4">Name & Role</th>
+                    <th class="py-3 px-4">Department</th>
+                    <th class="py-3 px-4">Masked Bank</th>
+                    <th class="py-3 px-4">Masked PAN</th>
+                    <th class="py-3 px-4">Status</th>
+                    <th class="py-3 px-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${EMPLOYEES.map(emp => `
+                    <tr>
+                      <td class="py-3.5 px-4 font-mono font-semibold text-slate-700">${emp.id}</td>
+                      <td class="py-3.5 px-4"><div class="font-semibold text-slate-900">${emp.name}</div><div class="text-[11px] text-slate-500">${emp.role}</div></td>
+                      <td class="py-3.5 px-4">${emp.dept}</td>
+                      <td class="py-3.5 px-4 font-mono">${state.unmaskedIds[emp.id] ? emp.bankFull : emp.bankMasked}</td>
+                      <td class="py-3.5 px-4 font-mono">${emp.panMasked}</td>
+                      <td class="py-3.5 px-4">${statusBadge(emp.status)}</td>
+                      <td class="py-3.5 px-4 text-right space-x-2">
+                        <button onclick="toggleMask('${emp.id}', '${emp.name} Bank')" class="text-slate-500 hover:text-slate-900 underline">${state.unmaskedIds[emp.id] ? 'Mask' : 'Unmask'}</button>
+                        <button onclick="openEmployeeDrawer('${emp.id}', true)" class="text-indigo-600 font-semibold hover:underline">Inspect</button>
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      if (screen.id === "H03") {
+        return `
+          ${renderPageHeader(screen, roleObj)}
+          <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h2 class="text-sm font-semibold text-slate-900">Employee Lifecycle & Onboarding Tracker</h2>
+                <p class="text-xs text-slate-500">Probation confirmations, internal transfers, and exit full-and-final (FnF) triggers</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <div class="p-4 rounded-xl border border-slate-200">
+                <div class="flex justify-between"><strong>Nikhil Joshi (EMP-118)</strong>${statusBadge("DRAFT")}</div>
+                <div class="text-slate-500 mt-1">Joined 05 Nov 2026 • Backend Engineer</div>
+                <div class="mt-3 text-amber-700 bg-amber-50 p-2 rounded">Pending: UAN linking & Cancelled Cheque</div>
+              </div>
+              <div class="p-4 rounded-xl border border-slate-200">
+                <div class="flex justify-between"><strong>Aarav Sharma (EMP-042)</strong>${statusBadge("APPROVED")}</div>
+                <div class="text-slate-500 mt-1">Promoted to Senior SWE • Apr 2026</div>
+                <div class="mt-3 text-emerald-700 bg-emerald-50 p-2 rounded">Confirmed Employee • Active Payroll</div>
+              </div>
+              <div class="p-4 rounded-xl border border-slate-200">
+                <div class="flex justify-between"><strong>Vikramaditya Sen (EMP-099)</strong>${statusBadge("INACTIVE")}</div>
+                <div class="text-slate-500 mt-1">Last Working Day: 31 Oct 2026</div>
+                <div class="mt-3 text-slate-600 bg-slate-100 p-2 rounded">FnF Settled in Oct 2026 Payroll</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (screen.id === "H04") {
+        return `
+          ${renderPageHeader(screen, roleObj)}
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200"><h2 class="text-sm font-semibold text-slate-900">Nexora Organizational Units & Cost Centers</h2></div>
+            <table class="w-full text-left border-collapse text-xs">
+              <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500"><th class="py-3 px-4">Cost Center</th><th class="py-3 px-4">Department</th><th class="py-3 px-4">Dept Head</th><th class="py-3 px-4">Headcount</th><th class="py-3 px-4">Status</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr><td class="py-3 px-4 font-mono">CC-ENG-01</td><td class="py-3 px-4 font-semibold">Engineering</td><td class="py-3 px-4">Priya Nair</td><td class="py-3 px-4">58</td><td class="py-3 px-4">${statusBadge("ACTIVE")}</td></tr>
+                <tr><td class="py-3 px-4 font-mono">CC-SAL-02</td><td class="py-3 px-4 font-semibold">Sales & Growth</td><td class="py-3 px-4">Devika Chatterjee</td><td class="py-3 px-4">24</td><td class="py-3 px-4">${statusBadge("ACTIVE")}</td></tr>
+                <tr><td class="py-3 px-4 font-mono">CC-PRD-03</td><td class="py-3 px-4 font-semibold">Product & Design</td><td class="py-3 px-4">Ananya Rao</td><td class="py-3 px-4">16</td><td class="py-3 px-4">${statusBadge("ACTIVE")}</td></tr>
+                <tr><td class="py-3 px-4 font-mono">CC-OPS-04</td><td class="py-3 px-4 font-semibold">HR & Operations</td><td class="py-3 px-4">Kavita Menon</td><td class="py-3 px-4">12</td><td class="py-3 px-4">${statusBadge("ACTIVE")}</td></tr>
+                <tr><td class="py-3 px-4 font-mono">CC-FIN-05</td><td class="py-3 px-4 font-semibold">Finance & Legal</td><td class="py-3 px-4">Rajeshwar Iyer</td><td class="py-3 px-4">10</td><td class="py-3 px-4">${statusBadge("ACTIVE")}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // H05 - H09 consolidated clean enterprise views
+      const hrMap = {
+        H05: { title: "Leave Policy Rules (FY 2026–27)", rows: [["Casual Leave (CL)", "12 Days / Year", "No Carry Forward", "ACTIVE"], ["Sick Leave (SL)", "6 Days / Year", "Medical cert > 2 days", "ACTIVE"], ["Earned Leave (EL)", "15 Days / Year", "Encashable on Exit", "ACTIVE"]] },
+        H06: { title: "Karnataka Statutory Holidays & Leave Ledger", rows: [["01 Nov 2026", "Kannada Rajyotsava", "Mandatory State Holiday", "APPROVED"], ["25 Dec 2026", "Christmas Day", "Gazetted Holiday", "ACTIVE"], ["01 Jan 2027", "New Year's Day", "Restricted / Optional", "ACTIVE"]] },
+        H07: { title: "Employee KYC & Tax Proof Verification", rows: [["EMP-042 Aarav Sharma", "PAN + Aadhaar + Bank Cancelled Cheque", "Verified by Kavita Menon", "APPROVED"], ["EMP-118 Nikhil Joshi", "PAN Verified • Bank Cheque Uploaded", "Awaiting Final Check", "PENDING"]] },
+        H08: { title: "Statutory Compliance Registers (India)", rows: [["EPFO Provident Fund", "120 / 120 Covered (Est: BGBNG1948273000)", "Monthly ECR Ready", "ACTIVE"], ["Karnataka Professional Tax", "₹200/mo slab for Gross > ₹15,000", "Nov Deduction: ₹24,000", "ACTIVE"], ["ESIC Coverage", "0 Eligible (All staff Gross > ₹21,000)", "Nil Return", "ACTIVE"]] },
+        H09: { title: "HR Attendance & Headcount Feed to Payroll", rows: [["Nov 2026 Attendance Cut-off", "120 Employees • Total LOP Days: 1", "Transmitted to Payroll Admin", "APPROVED"], ["YTD Annualized Attrition", "6.4% (Industry benchmark: 14%)", "Healthy Retention", "ACTIVE"]] }
+      };
+      const cfg = hrMap[screen.id] || hrMap.H05;
+      return `
+        ${renderPageHeader(screen, roleObj)}
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200"><h2 class="text-sm font-semibold text-slate-900">${cfg.title}</h2></div>
+          <div class="divide-y divide-slate-100 text-xs">
+            ${cfg.rows.map(r => `
+              <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div><div class="font-semibold text-slate-900">${r[0]}</div><div class="text-slate-500 mt-0.5">${r[1]}</div></div>
+                <div class="flex items-center gap-3"><span class="text-slate-600">${r[2]}</span>${statusBadge(r[3])}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // D. PAYROLL ADMIN PORTAL (P01 - P10)
+    // -------------------------------------------------------------------------
+    function renderPayrollScreen(screen, roleObj) {
+      if (screen.id === "P01" || screen.id === "P06") {
+        const isSubmitted = state.payrollStep >= 4;
+        return `
+          ${renderPageHeader(screen, roleObj, `
+            ${!isSubmitted ? `<button onclick="submitPayrollToFinance()" class="px-3.5 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700 shadow-2xs">Submit Nov 2026 Run to Finance (F02)</button>` : `<span class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">Submitted to Finance Approver</span>`}
+            <button onclick="navigateTo('payroll', 'P07')" class="px-3.5 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-50">Open Worksheet (P07)</button>
+          `)}
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${kpiCard("Nov 2026 Gross Payroll", formatINR(COMPANY.monthlyPayrollTotal), "120 Employees • +1.2% vs Oct 2026", isSubmitted ? statusBadge("PENDING") : statusBadge("DRAFT"))}
+            ${kpiCard("Total Statutory Deductions", "₹23,84,200", "EPF: ₹4,32,000 • PT: ₹24,000 • TDS: ₹19,28,200")}
+            ${kpiCard("Net Bank Disbursement", "₹94,55,800", "Via HDFC Corporate NEFT Batch")}
+            ${kpiCard("Pay Date Target", "30 Nov 2026", "15 days remaining • Attendance locked", statusBadge("ACTIVE"))}
+          </div>
+
+          <!-- 4-Step Payroll Run Pipeline -->
+          <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-slate-900">November 2026 Monthly Payroll Execution Pipeline</h2>
+              <span class="text-xs font-mono text-slate-500">Batch ID: PR-2026-11</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+              ${[
+                { step: 1, name: "1. HR Attendance & LOP Sync", detail: "120 Staff synced • 1 LOP day", done: true },
+                { step: 2, name: "2. Variable Pay & Arrears", detail: "₹1,40,400 performance bonus added", done: true },
+                { step: 3, name: "3. EPF, PT & TDS Engine", detail: "New/Old Regime tax computed", done: true },
+                { step: 4, name: "4. Finance Review Gate (F02)", detail: isSubmitted ? "Awaiting Rajeshwar Iyer" : "Ready for submission", done: isSubmitted }
+              ].map(st => `
+                <div class="p-4 rounded-xl border ${st.done ? 'border-emerald-200 bg-emerald-50/40' : 'border-indigo-200 bg-indigo-50/40'}">
+                  <div class="flex items-center justify-between font-semibold text-slate-900">
+                    <span>${st.name}</span>
+                    ${st.done ? statusBadge("APPROVED") : statusBadge("DRAFT")}
+                  </div>
+                  <div class="text-slate-600 mt-1.5">${st.detail}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-slate-900">Sample Employee Payroll Calculation Preview (P07)</h2>
+              <button onclick="navigateTo('payroll', 'P07')" class="text-xs font-semibold text-indigo-600">Full 120-Employee Audit Grid →</button>
+            </div>
+            ${renderPayrollWorksheetTable()}
+          </div>
+        `;
+      }
+
+      if (screen.id === "P07") {
+        return `
+          ${renderPageHeader(screen, roleObj, `
+            <button onclick="submitPayrollToFinance()" class="px-3.5 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700">Lock & Submit Batch</button>
+          `)}
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-slate-900">Payroll Run Worksheet — November 2026 (INR)</h2>
+              <span class="text-xs text-slate-500">Total Batch: ₹1,18,40,000 across 120 employees</span>
+            </div>
+            ${renderPayrollWorksheetTable()}
+          </div>
+        `;
+      }
+
+      if (screen.id === "P08") {
+        return `
+          ${renderPageHeader(screen, roleObj, `
+            <button onclick="showToast('Payslips Published', '120 PDF payslips pushed to Employee Portal (E05).')" class="px-3.5 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700">Publish All 120 Payslips</button>
+          `)}
+          <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-semibold text-slate-900">Payslip Generation & Release Control</h2>
+                <p class="text-xs text-slate-500">Payslips are released to Employee Portal (E05) only after Finance Payout (F03) is authorized.</p>
+              </div>
+              ${state.payoutReleased ? statusBadge("PAID") : statusBadge("PENDING")}
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              ${kpiCard("November 2026", "120 PDFs Generated", state.payoutReleased ? "Visible to Employees" : "Held until Finance F03 sign-off")}
+              ${kpiCard("October 2026", "119 PDFs Published", "100% downloaded / emailed", statusBadge("PAID"))}
+              ${kpiCard("September 2026", "118 PDFs Published", "Archived", statusBadge("PAID"))}
+            </div>
+          </div>
+        `;
+      }
+
+      // P02, P03, P04, P05, P09, P10 structured screens
+      const pScreens = {
+        P02: { title: "CTC Salary Structure Templates", cols: ["Template Code", "Structure Name", "Basic %", "HRA %", "Applicable Staff", "Status"], rows: [["STR-TECH", "Standard Engineering & Product", "50% of Gross", "50% of Basic", "74 Employees", "ACTIVE"], ["STR-LEAD", "Leadership & Management", "50% of Gross", "50% of Basic + LTA", "12 Employees", "ACTIVE"], ["STR-SAL", "Sales & Variable Incentive", "45% of Gross", "50% of Basic", "24 Employees", "ACTIVE"]] },
+        P03: { title: "Employee Salary Assignments (120 Mapped)", cols: ["Emp ID", "Employee", "Structure", "Annual CTC", "Monthly Gross", "Status"], rows: EMPLOYEES.slice(0, 5).map(e => [e.id, e.name, "STR-TECH", formatINR(e.ctc), formatINR(e.gross), e.status]) },
+        P04: { title: "Payroll Rules & Tax Configuration (India FY 2026–27)", cols: ["Rule Module", "Configuration", "Statutory Limit / Slab", "Status"], rows: [["EPF Contribution", "12% Employee + 12% Employer", "Capped at ₹15,000 Basic (₹1,800/mo)", "ACTIVE"], ["Karnataka PT", "Monthly Slab Deduction", "₹200/mo (₹300 in Feb)", "ACTIVE"], ["Income Tax (TDS)", "Section 115BAC Default New Regime", "Auto-computed with Rebate u/s 87A", "ACTIVE"]] },
+        P05: { title: "November 2026 Variable Pay, Arrears & LOP Adjustments", cols: ["Emp ID", "Employee", "Adjustment Type", "Amount (INR)", "Status"], rows: [["EMP-089", "Devika Chatterjee", "Q3 Sales Commission Payout", "+ ₹45,000", "APPROVED"], ["EMP-042", "Aarav Sharma", "On-Call Sprint Allowance", "+ ₹5,000", "APPROVED"], ["EMP-056", "Rohan Verma", "1 Day Unapproved LOP Hold", "- ₹3,000", "PENDING"]] },
+        P09: { title: "Statutory Tax & Challan Summaries (Nov 2026)", cols: ["Filing", "Authority", "Payable Amount", "Due Date", "Status"], rows: [["EPF ECR Return", "EPFO India", "₹8,64,000 (EE + ER)", "15 Dec 2026", "DRAFT"], ["TDS Form 24Q", "Income Tax Dept", "₹19,28,200", "07 Dec 2026", "DRAFT"], ["Professional Tax", "Commercial Taxes KA", "₹24,000", "20 Dec 2026", "DRAFT"]] },
+        P10: { title: "Payroll Register & Variance Analytics", cols: ["Report Name", "Period", "Key Metric", "Status"], rows: [["Monthly Payroll Register", "Nov 2026", "Gross: ₹1,18,40,000 | Net: ₹94,55,800", "ACTIVE"], ["Month-over-Month Variance", "Oct vs Nov 2026", "+₹1,40,400 (+1.2% due to 1 new joiner + sales bonus)", "APPROVED"], ["HDFC Bank NEFT Advice", "Nov 2026", "120 Beneficiary Records Masked", "DRAFT"]] }
+      };
+      const cfg = pScreens[screen.id] || pScreens.P02;
+      return `
+        ${renderPageHeader(screen, roleObj)}
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200"><h2 class="text-sm font-semibold text-slate-900">${cfg.title}</h2></div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500">${cfg.cols.map(c => `<th class="py-3 px-4">${c}</th>`).join("")}</tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                ${cfg.rows.map(r => `<tr>${r.map((cell, i) => i === r.length - 1 ? `<td class="py-3 px-4">${statusBadge(cell)}</td>` : `<td class="py-3 px-4 ${i === 0 ? 'font-mono font-semibold' : ''}">${cell}</td>`).join("")}</tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPayrollWorksheetTable() {
+      return `
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs tabular-nums">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500">
+                <th class="py-3 px-4">Emp ID</th>
+                <th class="py-3 px-4">Employee</th>
+                <th class="py-3 px-4">Pay Days</th>
+                <th class="py-3 px-4">Gross Pay</th>
+                <th class="py-3 px-4">EPF + PT</th>
+                <th class="py-3 px-4">TDS</th>
+                <th class="py-3 px-4">Net Payable</th>
+                <th class="py-3 px-4">Bank Account</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${EMPLOYEES.slice(0, 7).map(e => `
+                <tr>
+                  <td class="py-3 px-4 font-mono">${e.id}</td>
+                  <td class="py-3 px-4 font-semibold text-slate-900">${e.name}</td>
+                  <td class="py-3 px-4">${e.presentDays}/22</td>
+                  <td class="py-3 px-4">${formatINR(e.gross)}</td>
+                  <td class="py-3 px-4 text-slate-600">${formatINR(e.pf + e.pt)}</td>
+                  <td class="py-3 px-4 text-slate-600">${formatINR(e.tds)}</td>
+                  <td class="py-3 px-4 font-bold text-slate-900">${formatINR(e.net)}</td>
+                  <td class="py-3 px-4 font-mono text-slate-500">${e.bankMasked}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function submitPayrollToFinance() {
+      openModal(
+        "Submit November 2026 Payroll for Finance Approval?",
+        `<p>You are locking Payroll Run <strong>PR-2026-11</strong> for <strong>120 employees</strong> totaling <strong>₹1,18,40,000</strong> Gross (₹94,55,800 Net Payout).</p>
+         <p class="text-xs text-slate-500">Once submitted, edits are frozen and the batch moves to Finance Approver (Rajeshwar Iyer — Screen F02).</p>`,
+        `<button onclick="closeModal()" class="px-4 py-2 text-xs font-medium border border-slate-300 rounded-lg">Cancel</button>
+         <button onclick="state.payrollStep=4; closeModal(); showToast('Submitted to Finance', 'Batch PR-2026-11 routed to Rajeshwar Iyer (F02).'); renderMainContent();" class="px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">Confirm & Submit</button>`
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // E. FINANCE APPROVER PORTAL (F01 - F05)
+    // -------------------------------------------------------------------------
+    function renderFinanceScreen(screen, roleObj) {
+      if (screen.id === "F01" || screen.id === "F02") {
+        return `
+          ${renderPageHeader(screen, roleObj, `
+            ${!state.financeApproved ? `
+              <button onclick="openFinanceApproveModal()" class="px-3.5 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 shadow-2xs">Approve Nov 2026 Batch</button>
+              <button onclick="showToast('Batch Returned', 'Returned to Vikram Deshmukh with audit remarks.', 'warning')" class="px-3.5 py-2 bg-white border border-rose-300 text-rose-700 text-xs font-semibold rounded-lg hover:bg-rose-50">Reject / Return</button>
+            ` : `<button onclick="navigateTo('finance', 'F03')" class="px-3.5 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700">Proceed to Bank Payout (F03) →</button>`}
+          `)}
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${kpiCard("Nov 2026 Batch Gross", "₹1,18,40,000", "Submitted by Vikram Deshmukh", state.financeApproved ? statusBadge("APPROVED") : statusBadge("PENDING"))}
+            ${kpiCard("MoM Variance vs Oct", "+1.2% (+₹1,40,400)", "Within ±3% auto-budget threshold")}
+            ${kpiCard("Net Bank Outflow", "₹94,55,800", "120 verified beneficiary accounts")}
+            ${kpiCard("Statutory Liability", "₹23,84,200", "EPF + PT + TDS Challans")}
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+            <h2 class="text-sm font-semibold text-slate-900">Variance Audit & Exception Flags (Nov 2026 vs Oct 2026)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-slate-500">New Headcount Addition</div>
+                <div class="font-bold text-slate-900 text-sm mt-1">+ ₹95,000</div>
+                <div class="text-slate-500 mt-1">Nikhil Joshi (EMP-118) joined Engineering</div>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-slate-500">Approved Variable Incentives</div>
+                <div class="font-bold text-slate-900 text-sm mt-1">+ ₹45,400</div>
+                <div class="text-slate-500 mt-1">Q3 Sales milestone & on-call allowance</div>
+              </div>
+              <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200">
+                <div class="text-emerald-700 font-medium">Duplicate / Ghost Employee Check</div>
+                <div class="font-bold text-emerald-900 text-sm mt-1">0 Anomalies Found</div>
+                <div class="text-emerald-700 mt-1">120 unique PANs & bank accounts verified</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (screen.id === "F03") {
+        return `
+          ${renderPageHeader(screen, roleObj, `
+            ${!state.payoutReleased ? `<button onclick="openReleasePayoutModal()" class="px-3.5 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700 shadow-2xs">Authorize NEFT Payout (₹94,55,800)</button>` : statusBadge("PAID")}
+          `)}
+          <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div>
+                <h2 class="text-sm font-semibold text-slate-900">Corporate Treasury Disbursement Batch — HDFC Corporate CMS</h2>
+                <p class="text-xs text-slate-500">Source Account: Nexora Technologies Pvt. Ltd. (HDFC •••• 9901) • Value Date: 30 Nov 2026</p>
+              </div>
+              ${state.payoutReleased ? statusBadge("PAID") : statusBadge("APPROVED")}
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs tabular-nums">
+                <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500"><th class="py-3 px-4">Beneficiary</th><th class="py-3 px-4">Masked Account</th><th class="py-3 px-4">Mode</th><th class="py-3 px-4">Net Amount</th><th class="py-3 px-4">Disbursement Status</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${EMPLOYEES.slice(0, 6).map(e => `
+                    <tr>
+                      <td class="py-3 px-4 font-semibold">${e.name} (${e.id})</td>
+                      <td class="py-3 px-4 font-mono">${e.bankMasked}</td>
+                      <td class="py-3 px-4">NEFT</td>
+                      <td class="py-3 px-4 font-bold">${formatINR(e.net)}</td>
+                      <td class="py-3 px-4">${state.payoutReleased ? statusBadge("PAID") : statusBadge("PENDING")}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      if (screen.id === "F04") {
+        return `
+          ${renderPageHeader(screen, roleObj)}
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200"><h2 class="text-sm font-semibold text-slate-900">Historical Payroll Authorizations & Bank UTRs</h2></div>
+            <table class="w-full text-left border-collapse text-xs tabular-nums">
+              <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500"><th class="py-3 px-4">Period</th><th class="py-3 px-4">Headcount</th><th class="py-3 px-4">Gross Payroll</th><th class="py-3 px-4">Approved By</th><th class="py-3 px-4">Bank UTR</th><th class="py-3 px-4">Status</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr><td class="py-3 px-4 font-semibold">November 2026</td><td class="py-3 px-4">120</td><td class="py-3 px-4">₹1,18,40,000</td><td class="py-3 px-4">Rajeshwar Iyer</td><td class="py-3 px-4 font-mono">${state.payoutReleased ? 'HDFCN26334819204' : 'Pending Release'}</td><td class="py-3 px-4">${state.payoutReleased ? statusBadge("PAID") : statusBadge("PENDING")}</td></tr>
+                <tr><td class="py-3 px-4 font-semibold">October 2026</td><td class="py-3 px-4">119</td><td class="py-3 px-4">₹1,16,99,600</td><td class="py-3 px-4">Rajeshwar Iyer</td><td class="py-3 px-4 font-mono">HDFCN26305918274</td><td class="py-3 px-4">${statusBadge("PAID")}</td></tr>
+                <tr><td class="py-3 px-4 font-semibold">September 2026</td><td class="py-3 px-4">118</td><td class="py-3 px-4">₹1,15,80,000</td><td class="py-3 px-4">Rajeshwar Iyer</td><td class="py-3 px-4 font-mono">HDFCN26274810293</td><td class="py-3 px-4">${statusBadge("PAID")}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // F05 Finance Reports
+      return `
+        ${renderPageHeader(screen, roleObj, `<button onclick="showToast('JV Exported', 'ERP Journal Voucher CSV downloaded for Nov 2026.')" class="px-3.5 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-lg">Export ERP Journal Voucher</button>`)}
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200"><h2 class="text-sm font-semibold text-slate-900">Department Cost-Center General Ledger Allocation (Nov 2026)</h2></div>
+          <table class="w-full text-left border-collapse text-xs tabular-nums">
+            <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500"><th class="py-3 px-4">GL Code</th><th class="py-3 px-4">Cost Center</th><th class="py-3 px-4">Staff</th><th class="py-3 px-4">Total Expense</th></tr></thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr><td class="py-3 px-4 font-mono">5100-ENG</td><td class="py-3 px-4 font-semibold">Engineering R&D</td><td class="py-3 px-4">58</td><td class="py-3 px-4 font-bold">₹64,20,000</td></tr>
+              <tr><td class="py-3 px-4 font-mono">5200-SAL</td><td class="py-3 px-4 font-semibold">Sales & Marketing</td><td class="py-3 px-4">24</td><td class="py-3 px-4 font-bold">₹21,80,000</td></tr>
+              <tr><td class="py-3 px-4 font-mono">5300-PRD</td><td class="py-3 px-4 font-semibold">Product & Design</td><td class="py-3 px-4">16</td><td class="py-3 px-4 font-bold">₹16,40,000</td></tr>
+              <tr><td class="py-3 px-4 font-mono">5400-GA</td><td class="py-3 px-4 font-semibold">G&A (HR, Finance, Legal)</td><td class="py-3 px-4">22</td><td class="py-3 px-4 font-bold">₹16,00,000</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function openFinanceApproveModal() {
+      openModal(
+        "Approve November 2026 Payroll Batch?",
+        `<p>Confirming finance sign-off for <strong>₹1,18,40,000</strong> Gross Payroll across <strong>120 employees</strong>.</p>
+         <div class="mt-3"><label class="block text-xs font-semibold text-slate-700 mb-1">Approver Remark (Mandatory)</label><input type="text" value="Verified +1.2% variance against approved Q3 hiring & sales plan." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs"/></div>`,
+        `<button onclick="closeModal()" class="px-4 py-2 text-xs border border-slate-300 rounded-lg">Cancel</button>
+         <button onclick="state.financeApproved=true; state.payrollStep=4; closeModal(); showToast('Payroll Approved', 'Nov 2026 batch unlocked for Bank Payout (F03).'); renderMainContent();" class="px-4 py-2 text-xs font-semibold bg-emerald-600 text-white rounded-lg">Confirm Approval</button>`
+      );
+    }
+
+    function openReleasePayoutModal() {
+      openModal(
+        "2FA Authorization — Release Bank NEFT Batch",
+        `<p>You are authorizing an irreversible corporate bank transfer of <strong>₹94,55,800</strong> to 120 employee accounts.</p>
+         <div class="mt-3"><label class="block text-xs font-semibold text-slate-700 mb-1">Enter 6-Digit Authenticator OTP</label><input type="text" value="849201" class="w-full font-mono border border-slate-300 rounded-lg px-3 py-2 text-xs"/></div>`,
+        `<button onclick="closeModal()" class="px-4 py-2 text-xs border border-slate-300 rounded-lg">Cancel</button>
+         <button onclick="state.payoutReleased=true; state.financeApproved=true; closeModal(); showToast('NEFT Batch Disbursed', 'Status updated to PAID across Finance, Payroll & Employee portals.'); renderMainContent();" class="px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg">Authorize Transfer</button>`
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // F. SUPER ADMIN PORTAL (A01 - A06)
+    // -------------------------------------------------------------------------
+    function renderAdminScreen(screen, roleObj) {
+      if (screen.id === "A01" || screen.id === "A02") {
+        return `
+          ${renderPageHeader(screen, roleObj, `
+            <button onclick="showToast('SSO Sync Complete', '120 Google Workspace accounts synced with RBAC roles.', 'info')" class="px-3.5 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700">Sync Identity Provider</button>
+          `)}
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${kpiCard("Provisioned Users", "120 Accounts", "119 Active • 1 Pending Activation", statusBadge("ACTIVE"))}
+            ${kpiCard("RBAC Roles Defined", "6 System Roles", "Strict module & data boundaries")}
+            ${kpiCard("PII & Bank Masking", "Enforced", "All unmask actions logged in A06", statusBadge("APPROVED"))}
+            ${kpiCard("2FA Enforcement", "100% Privileged", "Mandatory for Payroll, Finance & Admin")}
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200"><h2 class="text-sm font-semibold text-slate-900">Key Role Holders & Privileged Accounts (A02)</h2></div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500"><th class="py-3 px-4">User</th><th class="py-3 px-4">Emp ID</th><th class="py-3 px-4">Assigned Role</th><th class="py-3 px-4">2FA</th><th class="py-3 px-4">Status</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${Object.values(ROLES).map(r => `
+                    <tr>
+                      <td class="py-3 px-4 font-semibold text-slate-900">${r.persona.name} <span class="text-slate-400 font-normal">(${r.persona.email})</span></td>
+                      <td class="py-3 px-4 font-mono">${r.persona.empId}</td>
+                      <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold">${r.label}</span></td>
+                      <td class="py-3 px-4 text-emerald-700 font-medium">Enabled</td>
+                      <td class="py-3 px-4">${statusBadge("ACTIVE")}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      if (screen.id === "A03") {
+        const matrix = [
+          { mod: "Own Profile, Leave & Payslips (E01–E07)", emp: "Full", mgr: "Own Only", hr: "Own Only", pay: "Own Only", fin: "Own Only", adm: "Own Only" },
+          { mod: "Team Attendance & Approvals (M01–M06)", emp: "None", mgr: "14 Reports", hr: "Override", pay: "Read Feed", fin: "None", adm: "Config" },
+          { mod: "Master Directory & KYC (H01–H09)", emp: "None", mgr: "None", hr: "Full (120)", pay: "Read Only", fin: "None", adm: "Audit" },
+          { mod: "Salary Structures & Payroll Runs (P01–P10)", emp: "None", mgr: "None", hr: "None", pay: "Full Write", fin: "Read Audit", adm: "Config" },
+          { mod: "Payroll Sign-off & Bank Payout (F01–F05)", emp: "None", mgr: "None", hr: "None", pay: "Submit", fin: "Approve/Pay", adm: "Audit" },
+          { mod: "RBAC, Masking & Audit Logs (A01–A06)", emp: "None", mgr: "None", hr: "None", pay: "None", fin: "None", adm: "Full Admin" }
+        ];
+        return `
+          ${renderPageHeader(screen, roleObj)}
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200"><h2 class="text-sm font-semibold text-slate-900">Phase 1 RBAC Permission Boundary Matrix</h2></div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500"><th class="py-3 px-4">Functional Module</th><th class="py-3 px-3">Employee</th><th class="py-3 px-3">Manager</th><th class="py-3 px-3">HR Admin</th><th class="py-3 px-3">Payroll</th><th class="py-3 px-3">Finance</th><th class="py-3 px-3">Super Admin</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${matrix.map(m => `
+                    <tr>
+                      <td class="py-3 px-4 font-semibold text-slate-900">${m.mod}</td>
+                      <td class="py-3 px-3">${m.emp}</td>
+                      <td class="py-3 px-3">${m.mgr}</td>
+                      <td class="py-3 px-3">${m.hr}</td>
+                      <td class="py-3 px-3">${m.pay}</td>
+                      <td class="py-3 px-3">${m.fin}</td>
+                      <td class="py-3 px-3 font-semibold text-indigo-700">${m.adm}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      if (screen.id === "A04" || screen.id === "A05") {
+        return `
+          ${renderPageHeader(screen, roleObj, `<button onclick="showToast('Settings Saved', 'Configuration updated and logged in A06.')" class="px-3.5 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-lg">Save Settings</button>`)}
+          <div class="bg-white rounded-xl border border-slate-200 p-5 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="font-bold text-slate-900">Legal Entity & Statutory Registrations (A04)</div>
+              <div>Legal Name: <strong>${COMPANY.name}</strong></div>
+              <div>Registered Office: <strong>${COMPANY.location}</strong></div>
+              <div>Corporate PAN / TAN: <strong class="font-mono">${COMPANY.pan} / ${COMPANY.tan}</strong></div>
+              <div>EPF Establishment Code: <strong class="font-mono">${COMPANY.pfCode}</strong></div>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="font-bold text-slate-900">Security & Payroll Governance Policies (A05)</div>
+              <div>Maker-Checker Separation: <strong>Payroll Admin (Maker) ≠ Finance (Checker)</strong></div>
+              <div>Default Data Masking: <strong>Bank Account (Last 4) & PAN Masked</strong></div>
+              <div>Monthly Attendance Cut-off: <strong>25th of every month</strong></div>
+              <div>Salary Disbursement Day: <strong>Last working day of month</strong></div>
+            </div>
+          </div>
+        `;
+      }
+
+      // A06 Audit Logs
+      return `
+        ${renderPageHeader(screen, roleObj)}
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-slate-900">Immutable Security & Financial Audit Trail (A06)</h2>
+            <span class="text-xs text-slate-500">Live updates when you unmask PII or approve payroll</span>
+          </div>
+          <div class="divide-y divide-slate-100 text-xs">
+            ${state.auditLogs.map(log => `
+              <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <div class="font-semibold text-slate-900">${log.action}</div>
+                  <div class="text-slate-500 mt-0.5">Actor: <strong>${log.actor}</strong> • Module: <span class="font-mono">${log.module}</span></div>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                  <span class="font-mono text-[11px] text-slate-400">${log.time}</span>
+                  ${statusBadge(log.severity === "SECURITY" ? "PENDING" : "APPROVED")}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. SHARED INTERACTIVE DRAWERS (Payslip, Employee Detail, Apply Leave, Add Employee)
+    // =========================================================================
+    function openPayslipDrawer(month) {
+      openDrawer(
+        "PAYSLIP STATEMENT • INR (₹)",
+        `Nexora Technologies — ${month}`,
+        `
+          <div class="p-4 rounded-xl bg-slate-900 text-white space-y-1">
+            <div class="text-xs text-slate-400">Net Take-Home Pay (${month})</div>
+            <div class="text-2xl font-bold tabular-nums">₹98,450</div>
+            <div class="text-[11px] text-slate-400">Aarav Sharma (EMP-042) • HDFC •••• 4821</div>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="font-semibold text-slate-900 uppercase tracking-wider text-[11px]">Earnings</div>
+            <div class="flex justify-between py-1.5 border-b border-slate-100"><span>Basic Salary</span><span class="font-mono font-semibold">₹60,000</span></div>
+            <div class="flex justify-between py-1.5 border-b border-slate-100"><span>House Rent Allowance (HRA)</span><span class="font-mono font-semibold">₹30,000</span></div>
+            <div class="flex justify-between py-1.5 border-b border-slate-100"><span>Special Allowance</span><span class="font-mono font-semibold">₹30,000</span></div>
+            <div class="flex justify-between py-2 font-bold text-slate-900"><span>Total Gross Earnings</span><span class="font-mono">₹1,20,000</span></div>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="font-semibold text-slate-900 uppercase tracking-wider text-[11px]">Deductions</div>
+            <div class="flex justify-between py-1.5 border-b border-slate-100"><span>Employee Provident Fund (EPF)</span><span class="font-mono text-rose-600">- ₹1,800</span></div>
+            <div class="flex justify-between py-1.5 border-b border-slate-100"><span>Karnataka Professional Tax</span><span class="font-mono text-rose-600">- ₹200</span></div>
+            <div class="flex justify-between py-1.5 border-b border-slate-100"><span>Income Tax (TDS)</span><span class="font-mono text-rose-600">- ₹19,550</span></div>
+          </div>
+        `,
+        `<button onclick="closeDrawer()" class="px-3.5 py-2 text-xs border border-slate-300 rounded-lg">Close</button>
+         <button onclick="closeDrawer(); showToast('PDF Downloaded', 'Payslip_${month.replace(' ', '_')}_EMP042.pdf saved.')" class="px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg">Download Signed PDF</button>`
+      );
+    }
+
+    function openEmployeeDrawer(empId, includeFinancials) {
+      const emp = EMPLOYEES.find(e => e.id === empId) || EMPLOYEES[0];
+      openDrawer(
+        `${emp.id} • ${emp.dept.toUpperCase()}`,
+        emp.name,
+        `
+          <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div>
+              <div class="text-xs font-semibold text-slate-900">${emp.role}</div>
+              <div class="text-[11px] text-slate-500">Reports to: ${emp.manager}</div>
+            </div>
+            ${statusBadge(emp.status)}
+          </div>
+          <dl class="grid grid-cols-2 gap-3 text-xs">
+            <div><dt class="text-slate-500">Attendance (Nov)</dt><dd class="font-semibold mt-0.5">${emp.presentDays} / 22 Days</dd></div>
+            <div><dt class="text-slate-500">Today</dt><dd class="font-semibold mt-0.5">${emp.attendanceToday}</dd></div>
+            ${includeFinancials ? `
+              <div><dt class="text-slate-500">Annual CTC</dt><dd class="font-semibold mt-0.5">${formatINR(emp.ctc)}</dd></div>
+              <div><dt class="text-slate-500">Monthly Net</dt><dd class="font-semibold mt-0.5">${formatINR(emp.net)}</dd></div>
+              <div><dt class="text-slate-500">Bank (Masked)</dt><dd class="font-mono font-semibold mt-0.5">${emp.bankMasked}</dd></div>
+              <div><dt class="text-slate-500">PAN (Masked)</dt><dd class="font-mono font-semibold mt-0.5">${emp.panMasked}</dd></div>
+            ` : `
+              <div class="col-span-2 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px]">
+                Compensation, PAN, and Bank details are hidden in Manager view per Blueprint RBAC rules.
+              </div>
+            `}
+          </dl>
+        `
+      );
+    }
+
+    function openApplyLeaveDrawer() {
+      openDrawer(
+        "EMPLOYEE SELF-SERVICE • E04",
+        "Apply for Leave",
+        `
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Leave Type</label>
+              <select class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                <option>Casual Leave (Balance: 6.0 Days)</option>
+                <option>Sick Leave (Balance: 4.5 Days)</option>
+                <option>Earned Leave (Balance: 4.0 Days)</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block font-semibold text-slate-700 mb-1">From Date</label><input type="date" value="2026-11-24" class="w-full border border-slate-300 rounded-lg px-3 py-2"/></div>
+              <div><label class="block font-semibold text-slate-700 mb-1">To Date</label><input type="date" value="2026-11-25" class="w-full border border-slate-300 rounded-lg px-3 py-2"/></div>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Reason</label>
+              <textarea rows="3" class="w-full border border-slate-300 rounded-lg px-3 py-2" placeholder="Enter note for Priya Nair...">Attending family wedding in Pune</textarea>
+            </div>
+          </div>
+        `,
+        `<button onclick="closeDrawer()" class="px-3.5 py-2 text-xs border border-slate-300 rounded-lg">Cancel</button>
+         <button onclick="closeDrawer(); showToast('Leave Application Sent', 'Routed to Priya Nair (M04 Approvals Queue).')" class="px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg">Submit Leave</button>`
+      );
+    }
+
+    function openAddEmployeeDrawer() {
+      openDrawer(
+        "HR ONBOARDING WIZARD • H02",
+        "Add Employee to Nexora Directory",
+        `
+          <div class="space-y-3 text-xs">
+            <div><label class="block font-semibold text-slate-700 mb-1">Full Legal Name (as per PAN)</label><input type="text" placeholder="e.g. Meera Krishnan" class="w-full border border-slate-300 rounded-lg px-3 py-2"/></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block font-semibold text-slate-700 mb-1">Employee ID</label><input type="text" value="EMP-121" class="w-full font-mono border border-slate-300 rounded-lg px-3 py-2"/></div>
+              <div><label class="block font-semibold text-slate-700 mb-1">Department</label><select class="w-full border border-slate-300 rounded-lg px-3 py-2"><option>Engineering</option><option>Product</option><option>Sales</option><option>Finance</option></select></div>
+            </div>
+            <div><label class="block font-semibold text-slate-700 mb-1">Reporting Manager</label><select class="w-full border border-slate-300 rounded-lg px-3 py-2"><option>Priya Nair (EMP-015)</option><option>Ananya Rao (EMP-024)</option></select></div>
+          </div>
+        `,
+        `<button onclick="closeDrawer()" class="px-3.5 py-2 text-xs border border-slate-300 rounded-lg">Cancel</button>
+         <button onclick="closeDrawer(); showToast('Draft Profile Created', 'EMP-121 saved as DRAFT awaiting KYC & Payroll CTC assignment (P03).')" class="px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg">Create Draft Record</button>`
+      );
+    }
+
+    // =========================================================================
+    // 9. INITIALIZE APPLICATION ON LOAD
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      renderShell();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+{
+  "documentType": "cross_module_workflow_contract",
+  "version": "1.0",
+  "workflows": [
+    {
+      "name": "Employee onboarding",
+      "sequence": [
+        "HR creates Employee",
+        "System optionally provisions User account and assigns initial role",
+        "HR assigns department, designation and reporting manager",
+        "Payroll assigns effective-dated salary structure",
+        "Audit event and notification are created"
+      ],
+      "importantRule": "Employee and User are separate records; onboarding can exist before login provisioning."
+    },
+    {
+      "name": "Leave",
+      "sequence": [
+        "Employee submits LeaveRequest",
+        "Backend validates policy, balance, overlap and calendar",
+        "Manager or delegate approves/rejects",
+        "LeaveBalance and attendance/payroll inputs are updated according to policy",
+        "Employee receives notification"
+      ],
+      "importantRule": "Approval decisions are immutable; administrative correction uses explicit audited actions."
+    },
+    {
+      "name": "Attendance correction",
+      "sequence": [
+        "Employee submits correction request",
+        "Manager reviews evidence and decides",
+        "Backend applies approved correction transactionally",
+        "Audit log records before/after values",
+        "Payroll readiness consumes only approved, cutoff-eligible attendance"
+      ],
+      "importantRule": "Do not silently rewrite attendance already snapshotted into a finalized payroll run."
+    },
+    {
+      "name": "Monthly payroll",
+      "sequence": [
+        "Payroll period is configured and locked at cutoff",
+        "Payroll readiness validates employee, salary, attendance, leave and variable inputs",
+        "Payroll Admin creates a run snapshot",
+        "Backend calculates using versioned salary components and statutory rule versions",
+        "Payroll Admin reviews exceptions and totals",
+        "Payroll Admin submits run",
+        "Finance independently approves or rejects",
+        "Finance authorizes payment batch and reconciles results",
+        "Payslips are generated and published according to company policy",
+        "Run is closed and audit trail retained"
+      ],
+      "importantRule": "Payroll calculation is backend-only; finance approval is separate; completed runs are corrected through controlled adjustment/reversal."
+    }
+  ],
+  "domainEvents": [
+    "EmployeeCreated",
+    "EmployeeUpdated",
+    "LeaveRequestSubmitted",
+    "LeaveRequestDecided",
+    "AttendanceCorrectionSubmitted",
+    "AttendanceCorrectionDecided",
+    "PayrollReadinessValidated",
+    "PayrollRunCalculated",
+    "PayrollRunSubmitted",
+    "PayrollRunApproved",
+    "PayrollRunRejected",
+    "PaymentBatchAuthorized",
+    "PaymentBatchReconciled",
+    "PayslipsPublished"
+  ],
+  "eventDelivery": "For reliable asynchronous delivery, persist event/outbox records in the same transaction as business state changes; consumers should be idempotent."
+}

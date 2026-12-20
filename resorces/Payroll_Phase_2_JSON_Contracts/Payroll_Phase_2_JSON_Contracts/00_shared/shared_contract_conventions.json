@@ -1,0 +1,104 @@
+{
+  "documentType": "shared_backend_contract",
+  "version": "1.0",
+  "apiBasePath": "/api/v1",
+  "format": "JSON",
+  "authentication": "Bearer JWT access token",
+  "authorization": "Backend-enforced RBAC plus resource-level checks",
+  "identifiers": "UUID",
+  "dateFormat": "YYYY-MM-DD",
+  "timestampFormat": "ISO-8601 with timezone; persist normalized UTC",
+  "currency": "ISO 4217 currency code; demo company uses INR",
+  "pagination": {
+    "queryParameters": {
+      "page": "zero-based integer",
+      "size": "positive integer",
+      "sort": "field,direction"
+    },
+    "defaultPage": 0,
+    "defaultSize": 20,
+    "maximumSize": 100
+  },
+  "successEnvelope": {
+    "success": true,
+    "message": "Request completed successfully",
+    "data": {},
+    "meta": null
+  },
+  "paginatedEnvelope": {
+    "success": true,
+    "message": "Records retrieved successfully",
+    "data": [],
+    "meta": {
+      "page": 0,
+      "size": 20,
+      "totalElements": 0,
+      "totalPages": 0
+    }
+  },
+  "errorEnvelope": {
+    "success": false,
+    "message": "Validation failed",
+    "code": "VALIDATION_ERROR",
+    "errors": [
+      {
+        "field": "fieldName",
+        "message": "Reason"
+      }
+    ]
+  },
+  "commonErrorCodes": [
+    "VALIDATION_ERROR",
+    "UNAUTHENTICATED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "CONFLICT",
+    "BUSINESS_RULE_VIOLATION",
+    "RATE_LIMITED",
+    "INTERNAL_ERROR"
+  ],
+  "securityRules": [
+    "Derive the acting user and employee identity from the authenticated principal; do not trust client-supplied identity for self-service endpoints.",
+    "Check permissions and resource scope on every request; hiding UI controls is not authorization.",
+    "Never return passwords, password hashes, JWT secrets, bank account numbers, tax identifiers, or unnecessary personal data.",
+    "Use field-level access control for salary, tax, bank, identity and payroll data.",
+    "Protect document and payslip downloads with authorization and short-lived signed URLs or authenticated streaming."
+  ],
+  "integrityRules": [
+    "Use database transactions for multi-record business operations.",
+    "Use optimistic locking or equivalent concurrency control for records that can be edited by multiple users.",
+    "Record actor, timestamp, action, target and relevant before/after values in the audit log for sensitive changes.",
+    "Do not hard-delete payroll, payment, attendance, leave approval or audit history; use controlled reversal, cancellation or archival.",
+    "Use idempotency keys for payment initiation and other retry-sensitive operations.",
+    "Store money as decimal values with explicit currency and defined precision; never use floating-point arithmetic for payroll."
+  ],
+  "standardStatusValues": {
+    "employee": [
+      "ACTIVE",
+      "ON_LEAVE",
+      "NOTICE_PERIOD",
+      "INACTIVE",
+      "TERMINATED"
+    ],
+    "approval": [
+      "PENDING",
+      "APPROVED",
+      "REJECTED",
+      "CANCELLED"
+    ],
+    "payrollRun": [
+      "DRAFT",
+      "CALCULATED",
+      "UNDER_REVIEW",
+      "SUBMITTED",
+      "APPROVED",
+      "PAYMENT_PENDING",
+      "PAID",
+      "PUBLISHED",
+      "CLOSED",
+      "REJECTED",
+      "CANCELLED"
+    ]
+  },
+  "note": "These are implementation contracts for an illustrative payroll project, not legal or tax advice. Statutory payroll rules must be configurable, versioned and validated for the applicable jurisdiction and period."
+}

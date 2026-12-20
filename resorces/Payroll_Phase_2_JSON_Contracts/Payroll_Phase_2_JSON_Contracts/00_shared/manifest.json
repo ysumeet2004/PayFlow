@@ -1,0 +1,279 @@
+{
+  "project": "Nexora Technologies Pvt. Ltd. - illustrative payroll system",
+  "phase": "Phase 2 - API and JSON contracts",
+  "version": "1.0",
+  "totalPageContracts": 43,
+  "roleFolders": {
+    "01_employee": 7,
+    "02_manager": 6,
+    "03_hr_admin": 9,
+    "04_payroll_admin": 10,
+    "05_finance_approver": 5,
+    "06_super_admin": 6
+  },
+  "sharedFiles": [
+    "00_shared/shared_contract_conventions.json",
+    "00_shared/cross_module_workflows.json",
+    "00_shared/database_entity_catalogue.json"
+  ],
+  "pageFiles": [
+    {
+      "pageId": "E01",
+      "role": "employee",
+      "name": "Employee Dashboard",
+      "file": "01_employee/E01_employee_dashboard.json"
+    },
+    {
+      "pageId": "E02",
+      "role": "employee",
+      "name": "My Profile",
+      "file": "01_employee/E02_my_profile.json"
+    },
+    {
+      "pageId": "E03",
+      "role": "employee",
+      "name": "My Attendance",
+      "file": "01_employee/E03_my_attendance.json"
+    },
+    {
+      "pageId": "E04",
+      "role": "employee",
+      "name": "My Leave",
+      "file": "01_employee/E04_my_leave.json"
+    },
+    {
+      "pageId": "E05",
+      "role": "employee",
+      "name": "My Payslips",
+      "file": "01_employee/E05_my_payslips.json"
+    },
+    {
+      "pageId": "E06",
+      "role": "employee",
+      "name": "My Salary Details",
+      "file": "01_employee/E06_my_salary_details.json"
+    },
+    {
+      "pageId": "E07",
+      "role": "employee",
+      "name": "Notifications & Announcements",
+      "file": "01_employee/E07_notifications_and_announcements.json"
+    },
+    {
+      "pageId": "M01",
+      "role": "manager",
+      "name": "Team Dashboard",
+      "file": "02_manager/M01_team_dashboard.json"
+    },
+    {
+      "pageId": "M02",
+      "role": "manager",
+      "name": "My Team",
+      "file": "02_manager/M02_my_team.json"
+    },
+    {
+      "pageId": "M03",
+      "role": "manager",
+      "name": "Team Attendance",
+      "file": "02_manager/M03_team_attendance.json"
+    },
+    {
+      "pageId": "M04",
+      "role": "manager",
+      "name": "Leave Approvals",
+      "file": "02_manager/M04_leave_approvals.json"
+    },
+    {
+      "pageId": "M05",
+      "role": "manager",
+      "name": "Attendance Correction Approvals",
+      "file": "02_manager/M05_attendance_correction_approvals.json"
+    },
+    {
+      "pageId": "M06",
+      "role": "manager",
+      "name": "Team Reports",
+      "file": "02_manager/M06_team_reports.json"
+    },
+    {
+      "pageId": "H01",
+      "role": "hr_admin",
+      "name": "HR Dashboard",
+      "file": "03_hr_admin/H01_hr_dashboard.json"
+    },
+    {
+      "pageId": "H02",
+      "role": "hr_admin",
+      "name": "Employee Directory",
+      "file": "03_hr_admin/H02_employee_directory.json"
+    },
+    {
+      "pageId": "H03",
+      "role": "hr_admin",
+      "name": "Employee Detail & Onboarding",
+      "file": "03_hr_admin/H03_employee_detail_and_onboarding.json"
+    },
+    {
+      "pageId": "H04",
+      "role": "hr_admin",
+      "name": "Departments",
+      "file": "03_hr_admin/H04_departments.json"
+    },
+    {
+      "pageId": "H05",
+      "role": "hr_admin",
+      "name": "Designations & Job Levels",
+      "file": "03_hr_admin/H05_designations_and_job_levels.json"
+    },
+    {
+      "pageId": "H06",
+      "role": "hr_admin",
+      "name": "Leave Policies",
+      "file": "03_hr_admin/H06_leave_policies.json"
+    },
+    {
+      "pageId": "H07",
+      "role": "hr_admin",
+      "name": "Leave Administration",
+      "file": "03_hr_admin/H07_leave_administration.json"
+    },
+    {
+      "pageId": "H08",
+      "role": "hr_admin",
+      "name": "Employee Documents",
+      "file": "03_hr_admin/H08_employee_documents.json"
+    },
+    {
+      "pageId": "H09",
+      "role": "hr_admin",
+      "name": "HR Reports",
+      "file": "03_hr_admin/H09_hr_reports.json"
+    },
+    {
+      "pageId": "P01",
+      "role": "payroll_admin",
+      "name": "Payroll Dashboard",
+      "file": "04_payroll_admin/P01_payroll_dashboard.json"
+    },
+    {
+      "pageId": "P02",
+      "role": "payroll_admin",
+      "name": "Salary Components & Structures",
+      "file": "04_payroll_admin/P02_salary_components_and_structures.json"
+    },
+    {
+      "pageId": "P03",
+      "role": "payroll_admin",
+      "name": "Employee Salary Assignment",
+      "file": "04_payroll_admin/P03_employee_salary_assignment.json"
+    },
+    {
+      "pageId": "P04",
+      "role": "payroll_admin",
+      "name": "Payroll Calendar & Period Setup",
+      "file": "04_payroll_admin/P04_payroll_calendar_and_period_setup.json"
+    },
+    {
+      "pageId": "P05",
+      "role": "payroll_admin",
+      "name": "Payroll Input Readiness",
+      "file": "04_payroll_admin/P05_payroll_input_readiness.json"
+    },
+    {
+      "pageId": "P06",
+      "role": "payroll_admin",
+      "name": "Generate Payroll Run",
+      "file": "04_payroll_admin/P06_generate_payroll_run.json"
+    },
+    {
+      "pageId": "P07",
+      "role": "payroll_admin",
+      "name": "Payroll Run Review",
+      "file": "04_payroll_admin/P07_payroll_run_review.json"
+    },
+    {
+      "pageId": "P08",
+      "role": "payroll_admin",
+      "name": "Payroll Submission & Approval Tracking",
+      "file": "04_payroll_admin/P08_payroll_submission_and_approval_tracking.json"
+    },
+    {
+      "pageId": "P09",
+      "role": "payroll_admin",
+      "name": "Payslip Generation & Publishing",
+      "file": "04_payroll_admin/P09_payslip_generation_and_publishing.json"
+    },
+    {
+      "pageId": "P10",
+      "role": "payroll_admin",
+      "name": "Payroll Reports",
+      "file": "04_payroll_admin/P10_payroll_reports.json"
+    },
+    {
+      "pageId": "F01",
+      "role": "finance_approver",
+      "name": "Finance Dashboard",
+      "file": "05_finance_approver/F01_finance_dashboard.json"
+    },
+    {
+      "pageId": "F02",
+      "role": "finance_approver",
+      "name": "Payroll Review",
+      "file": "05_finance_approver/F02_payroll_review.json"
+    },
+    {
+      "pageId": "F03",
+      "role": "finance_approver",
+      "name": "Approval Decision",
+      "file": "05_finance_approver/F03_approval_decision.json"
+    },
+    {
+      "pageId": "F04",
+      "role": "finance_approver",
+      "name": "Payment Authorization & Tracking",
+      "file": "05_finance_approver/F04_payment_authorization_and_tracking.json"
+    },
+    {
+      "pageId": "F05",
+      "role": "finance_approver",
+      "name": "Finance Reports",
+      "file": "05_finance_approver/F05_finance_reports.json"
+    },
+    {
+      "pageId": "A01",
+      "role": "super_admin",
+      "name": "System Administration Dashboard",
+      "file": "06_super_admin/A01_system_administration_dashboard.json"
+    },
+    {
+      "pageId": "A02",
+      "role": "super_admin",
+      "name": "User Management",
+      "file": "06_super_admin/A02_user_management.json"
+    },
+    {
+      "pageId": "A03",
+      "role": "super_admin",
+      "name": "Roles & Permissions",
+      "file": "06_super_admin/A03_roles_and_permissions.json"
+    },
+    {
+      "pageId": "A04",
+      "role": "super_admin",
+      "name": "Company & Organization Settings",
+      "file": "06_super_admin/A04_company_and_organization_settings.json"
+    },
+    {
+      "pageId": "A05",
+      "role": "super_admin",
+      "name": "Global Payroll Settings",
+      "file": "06_super_admin/A05_global_payroll_settings.json"
+    },
+    {
+      "pageId": "A06",
+      "role": "super_admin",
+      "name": "Audit Logs",
+      "file": "06_super_admin/A06_audit_logs.json"
+    }
+  ]
+}

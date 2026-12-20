@@ -1,0 +1,106 @@
+spring:
+  application:
+    name: payflow
+  threads:
+    virtual:
+      enabled: false
+  datasource:
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}?sslmode=require&ApplicationName=payflow
+    username: ${DB_APP_USER}
+    password: ${DB_APP_PASSWORD}
+    hikari:
+      pool-name: payflow-app
+      maximum-pool-size: ${DB_POOL_SIZE:8}
+      minimum-idle: 1
+      connection-timeout: 10000
+      idle-timeout: 120000
+      max-lifetime: 900000
+      auto-commit: false
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true}
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}?sslmode=require&ApplicationName=payflow-migrator
+    user: ${DB_MIGRATOR_USER}
+    password: ${DB_MIGRATOR_PASSWORD}
+    schemas: payflow
+    default-schema: payflow
+    create-schemas: false
+    clean-disabled: true
+    validate-migration-naming: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        default_schema: payflow
+        jdbc:
+          time_zone: UTC
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+        connection:
+          provider_disables_autocommit: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  jackson:
+    default-property-inclusion: non_null
+  mvc:
+    problemdetails:
+      enabled: false
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+  info:
+    env:
+      enabled: false
+
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:false}
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:false}
+    path: /swagger-ui
+
+payflow:
+  security:
+    jwt-secret: ${JWT_SECRET}
+    access-token-ttl: PT15M
+    refresh-token-ttl: P14D
+    refresh-cookie-name: pf_refresh
+    refresh-cookie-secure: ${REFRESH_COOKIE_SECURE:true}
+    max-failed-logins: 5
+    account-lock-threshold: 20
+    registrations-per-hour: ${REGISTRATIONS_PER_HOUR:5}
+    lockout-minutes: 15
+    cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+    invitation-ttl: P7D
+    public-app-url: ${PUBLIC_APP_URL:http://localhost:5173}
+  crypto:
+    data-key: ${PAYFLOW_DATA_KEY}
+    data-key-id: ${PAYFLOW_DATA_KEY_ID:k1}
+    previous-data-keys: ${PAYFLOW_DATA_KEYS_PREVIOUS:}
+
+logging:
+  level:
+    org.hibernate.orm.jdbc.error: "off"
+    org.hibernate.engine.jdbc.spi.SqlExceptionHelper: "off"

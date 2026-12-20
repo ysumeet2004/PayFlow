@@ -1,0 +1,294 @@
+{
+  "documentType": "database_entity_catalogue",
+  "version": "1.0",
+  "entities": {
+    "Employee": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "employeeCode unique",
+        "firstName",
+        "lastName",
+        "email unique",
+        "departmentId",
+        "designationId",
+        "reportingManagerId nullable",
+        "joiningDate",
+        "employmentType",
+        "employmentStatus"
+      ],
+      "notes": "Employment/business record; not the login credential."
+    },
+    "User": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "email unique",
+        "passwordHash or externalIdentitySubject",
+        "accountStatus",
+        "employeeId nullable"
+      ],
+      "notes": "Authentication identity; secrets are never returned by APIs."
+    },
+    "Role": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "code unique",
+        "name",
+        "systemRole"
+      ],
+      "notes": "A user can hold multiple roles."
+    },
+    "Permission": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "code unique",
+        "description"
+      ]
+    },
+    "UserRole": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "userId",
+        "roleId",
+        "scopeType",
+        "scopeId nullable"
+      ]
+    },
+    "RolePermission": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "roleId",
+        "permissionId"
+      ]
+    },
+    "Department": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "code unique",
+        "name",
+        "status"
+      ]
+    },
+    "Designation": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "code unique",
+        "title",
+        "jobLevelId nullable",
+        "status"
+      ]
+    },
+    "Attendance": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "employeeId",
+        "workDate",
+        "checkInAt",
+        "checkOutAt",
+        "status",
+        "source",
+        "version"
+      ]
+    },
+    "AttendanceCorrection": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "attendanceId",
+        "employeeId",
+        "requestedValues",
+        "reason",
+        "status",
+        "decidedBy",
+        "decidedAt"
+      ]
+    },
+    "LeavePolicy": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "policyCode",
+        "version",
+        "effectiveFrom",
+        "effectiveTo nullable",
+        "status",
+        "rulesJson"
+      ]
+    },
+    "LeaveRequest": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "employeeId",
+        "leaveTypeId",
+        "startDate",
+        "endDate",
+        "totalDays",
+        "status",
+        "approverId"
+      ]
+    },
+    "LeaveBalance": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "employeeId",
+        "leaveTypeId",
+        "periodYear",
+        "openingBalance",
+        "accrued",
+        "used",
+        "adjusted",
+        "available"
+      ]
+    },
+    "SalaryComponent": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "code",
+        "name",
+        "componentType",
+        "taxTreatmentCode",
+        "status"
+      ]
+    },
+    "SalaryStructureVersion": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "structureId",
+        "version",
+        "effectiveFrom",
+        "effectiveTo nullable",
+        "componentsJson",
+        "status"
+      ]
+    },
+    "SalaryAssignment": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "employeeId",
+        "salaryStructureVersionId",
+        "effectiveFrom",
+        "effectiveTo nullable",
+        "currency",
+        "annualCtc"
+      ]
+    },
+    "PayrollPeriod": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "periodCode unique",
+        "periodStart",
+        "periodEnd",
+        "cutoffDate",
+        "paymentDate",
+        "status"
+      ]
+    },
+    "PayrollRun": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "periodId",
+        "runNumber",
+        "runType",
+        "status",
+        "inputSnapshotId",
+        "ruleVersionIds",
+        "calculationVersion",
+        "totalsJson"
+      ]
+    },
+    "PayrollResult": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "runId",
+        "employeeId",
+        "earningsJson",
+        "deductionsJson",
+        "employerContributionsJson",
+        "grossPay",
+        "netPay",
+        "calculationTraceRef"
+      ]
+    },
+    "PayrollException": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "runId",
+        "employeeId nullable",
+        "severity",
+        "code",
+        "message",
+        "status"
+      ]
+    },
+    "Payslip": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "runId",
+        "employeeId",
+        "documentRef",
+        "status",
+        "publishedAt"
+      ]
+    },
+    "FinanceApproval": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "runId",
+        "approverUserId",
+        "decision",
+        "comment",
+        "decidedAt"
+      ]
+    },
+    "PaymentBatch": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "runId",
+        "status",
+        "currency",
+        "totalAmount",
+        "idempotencyKey",
+        "authorizedBy"
+      ]
+    },
+    "PaymentTransaction": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "paymentBatchId",
+        "employeeId",
+        "amount",
+        "bankReferenceMasked",
+        "status",
+        "providerReference"
+      ]
+    },
+    "Notification": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "userId",
+        "type",
+        "title",
+        "message",
+        "referenceType",
+        "referenceId",
+        "readAt"
+      ]
+    },
+    "AuditLog": {
+      "primaryKey": "id UUID",
+      "importantFields": [
+        "actorUserId",
+        "action",
+        "entityType",
+        "entityId",
+        "occurredAt",
+        "correlationId",
+        "changeSummary"
+      ]
+    }
+  },
+  "designNotes": [
+    "Use foreign keys and indexes for frequently filtered columns.",
+    "Use unique constraints for employeeCode, user email, department code, designation code and payroll period code as appropriate.",
+    "Add tenant/companyId to business entities if multi-company tenancy is in scope.",
+    "Store statutory rule versions and salary structure versions referenced by a payroll run so historical results remain reproducible.",
+    "Define retention, encryption and access policies for personal, tax, bank and document data."
+  ]
+}

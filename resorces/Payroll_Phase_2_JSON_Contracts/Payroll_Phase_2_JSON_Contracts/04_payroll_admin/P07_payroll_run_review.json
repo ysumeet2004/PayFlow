@@ -1,0 +1,247 @@
+{
+  "documentType": "page_api_contract",
+  "version": "1.0",
+  "page": {
+    "id": "P07",
+    "name": "Payroll Run Review",
+    "role": "payroll_admin",
+    "purpose": "Inspect employee-level calculations, totals, variances and exceptions before submission.",
+    "phase1Reference": "P07"
+  },
+  "resource": "PayrollRunReview",
+  "frontendResponsibilities": [
+    "Render page using returned API data.",
+    "Perform basic client-side usability validation, but rely on backend validation for correctness.",
+    "Display loading, empty, success, validation-error and permission-error states.",
+    "Do not calculate payroll, decide authorization or infer access from hidden UI controls."
+  ],
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/v1/payroll/runs/{runId}/summary",
+      "operation": "list_or_read",
+      "authentication": "required",
+      "authorization": "Requires one or more permissions appropriate to payroll_admin; see permissions section.",
+      "request": {
+        "pathParameters": "As indicated by {parameter} in path.",
+        "queryParameters": "Filters and pagination where applicable.",
+        "body": null
+      },
+      "response": {
+        "success": true,
+        "message": "Payroll Run Review retrieved successfully",
+        "data": {
+          "id": "payrollrunreview-uuid",
+          "status": "STATUS_ENUM",
+          "createdAt": "2026-11-15T10:30:00Z",
+          "updatedAt": "2026-11-15T10:30:00Z"
+        },
+        "meta": null
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/payroll/runs/{runId}/employees",
+      "operation": "list_or_read",
+      "authentication": "required",
+      "authorization": "Requires one or more permissions appropriate to payroll_admin; see permissions section.",
+      "request": {
+        "pathParameters": "As indicated by {parameter} in path.",
+        "queryParameters": "Filters and pagination where applicable.",
+        "body": null
+      },
+      "response": {
+        "success": true,
+        "message": "Payroll Run Review retrieved successfully",
+        "data": {
+          "id": "payrollrunreview-uuid",
+          "status": "STATUS_ENUM",
+          "createdAt": "2026-11-15T10:30:00Z",
+          "updatedAt": "2026-11-15T10:30:00Z"
+        },
+        "meta": null
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/payroll/runs/{runId}/employees/{employeeId}",
+      "operation": "list_or_read",
+      "authentication": "required",
+      "authorization": "Requires one or more permissions appropriate to payroll_admin; see permissions section.",
+      "request": {
+        "pathParameters": "As indicated by {parameter} in path.",
+        "queryParameters": "Filters and pagination where applicable.",
+        "body": null
+      },
+      "response": {
+        "success": true,
+        "message": "Payroll Run Review retrieved successfully",
+        "data": {
+          "id": "payrollrunreview-uuid",
+          "status": "STATUS_ENUM",
+          "createdAt": "2026-11-15T10:30:00Z",
+          "updatedAt": "2026-11-15T10:30:00Z"
+        },
+        "meta": null
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/payroll/runs/{runId}/exceptions/{exceptionId}/resolve",
+      "operation": "create_or_workflow_action",
+      "authentication": "required",
+      "authorization": "Requires one or more permissions appropriate to payroll_admin; see permissions section.",
+      "request": {
+        "pathParameters": "As indicated by {parameter} in path.",
+        "queryParameters": "Filters and pagination where applicable.",
+        "body": {
+          "queryParameters": "Use documented filters, pagination and sorting where applicable.",
+          "body": "JSON body is required only for POST/PUT/PATCH operations; see endpoint operation descriptions."
+        }
+      },
+      "response": {
+        "success": true,
+        "message": "Operation completed successfully",
+        "data": {
+          "id": "payrollrunreview-uuid",
+          "status": "UPDATED_OR_CREATED"
+        },
+        "meta": null
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/payroll/runs/{runId}/recalculate",
+      "operation": "create_or_workflow_action",
+      "authentication": "required",
+      "authorization": "Requires one or more permissions appropriate to payroll_admin; see permissions section.",
+      "request": {
+        "pathParameters": "As indicated by {parameter} in path.",
+        "queryParameters": "Filters and pagination where applicable.",
+        "body": {
+          "queryParameters": "Use documented filters, pagination and sorting where applicable.",
+          "body": "JSON body is required only for POST/PUT/PATCH operations; see endpoint operation descriptions."
+        }
+      },
+      "response": {
+        "success": true,
+        "message": "Operation completed successfully",
+        "data": {
+          "id": "payrollrunreview-uuid",
+          "status": "UPDATED_OR_CREATED"
+        },
+        "meta": null
+      }
+    }
+  ],
+  "requestSchema": {
+    "queryParameters": "Use documented filters, pagination and sorting where applicable.",
+    "body": "JSON body is required only for POST/PUT/PATCH operations; see endpoint operation descriptions."
+  },
+  "responseSchema": {
+    "success": true,
+    "message": "Payroll Run Review retrieved successfully",
+    "data": {
+      "id": "payrollrunreview-uuid",
+      "status": "STATUS_ENUM",
+      "createdAt": "2026-11-15T10:30:00Z",
+      "updatedAt": "2026-11-15T10:30:00Z"
+    },
+    "meta": null
+  },
+  "validationRules": [
+    "Validate required fields, formats, lengths, enum values and numeric ranges.",
+    "Validate that referenced IDs exist and are within the acting user's authorized scope.",
+    "Reject invalid state transitions and stale updates.",
+    "Return field-specific VALIDATION_ERROR responses for user-correctable input errors."
+  ],
+  "permissions": {
+    "role": "payroll_admin",
+    "requiredPermissions": [
+      "salary:manage",
+      "payroll_period:manage",
+      "payroll_input:read",
+      "payroll_run:create",
+      "payroll_run:calculate",
+      "payroll_run:review",
+      "payroll_run:submit",
+      "payslip:generate",
+      "payslip:publish",
+      "report:payroll:create"
+    ],
+    "scope": "Apply self, team, HR, payroll, finance or system scope as appropriate; never treat a role name alone as sufficient resource authorization."
+  },
+  "businessRules": [
+    "Employee-level payroll results are restricted to authorized payroll users.",
+    "Any change to inputs requires controlled recalculation and a new calculation version."
+  ],
+  "databaseEntities": [
+    "Employee",
+    "SalaryComponent",
+    "SalaryStructure",
+    "SalaryStructureVersion",
+    "SalaryAssignment",
+    "PayrollPeriod",
+    "PayrollInput",
+    "PayrollRun",
+    "PayrollResult",
+    "PayrollException",
+    "Payslip",
+    "ReportJob",
+    "AuditLog"
+  ],
+  "relationships": "Use UUID foreign keys and effective-dated/versioned records where historical interpretation matters.",
+  "uiStates": [
+    "LOADING",
+    "SUCCESS_WITH_DATA",
+    "EMPTY",
+    "VALIDATION_ERROR",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "SERVER_ERROR"
+  ],
+  "audit": {
+    "required": true,
+    "events": [
+      "P07_VIEW_SENSITIVE_DATA",
+      "P07_CREATE_OR_UPDATE",
+      "APPROVAL_OR_STATUS_TRANSITION_WHEN_APPLICABLE"
+    ],
+    "capture": [
+      "actorUserId",
+      "actorEmployeeId if applicable",
+      "action",
+      "entityType",
+      "entityId",
+      "timestamp",
+      "correlationId",
+      "beforeAfterSummary where appropriate"
+    ]
+  },
+  "workflowConnections": {
+    "upstream": "Depends on authenticated user, organization configuration and relevant approved records.",
+    "downstream": "Emits domain events or updates records consumed by connected role workflows; use transactional outbox for reliable event publication where asynchronous processing is used."
+  },
+  "errorHandling": {
+    "commonCodes": [
+      "VALIDATION_ERROR",
+      "UNAUTHENTICATED",
+      "FORBIDDEN",
+      "NOT_FOUND",
+      "CONFLICT",
+      "BUSINESS_RULE_VIOLATION",
+      "INTERNAL_ERROR"
+    ],
+    "example": {
+      "success": false,
+      "message": "The requested operation is not allowed in the current state",
+      "code": "BUSINESS_RULE_VIOLATION",
+      "errors": []
+    }
+  },
+  "implementationNotes": [
+    "Use service-layer business rules; controllers should remain thin.",
+    "Use transactions for multi-entity changes.",
+    "Add integration tests for permission boundaries and invalid state transitions."
+  ]
+}

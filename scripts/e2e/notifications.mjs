@@ -1,0 +1,98 @@
+import { Session, check, done } from './lib.mjs';
+const stamp = Date.now();
+const pw = 'Str0ng!Passphrase#' + (stamp % 1000);
+const mail = (n) => `${n}.${stamp}@example.test`;
+const tokenOf = (url) => url.split('/invite/')[1];
+
+const ADMIN = new Session();
+await ADMIN.call('POST', '/auth/register', { fullName: 'Nia Note', email: mail('nia'), password: pw, companyName: 'Notify Co ' + stamp });
+const OTHER = new Session();
+await OTHER.call('POST', '/auth/register', { fullName: 'Oli Other', email: mail('oli'), password: pw, companyName: 'Other Notify ' + stamp });
+for (const S of [ADMIN, OTHER]) {
+  const me = (await S.call('GET', '/memberships')).json.data[0];
+  await S.call('PUT', `/memberships/${me.id}/roles`, { roleCodes: ['COMPANY_ADMIN', 'HR', 'PAYROLL_ADMIN'], version: me.version });
+  await S.call('POST', '/auth/refresh');
+}
+const eng = (await ADMIN.call('POST', '/departments', { name: 'Engineering', code: 'ENG' })).json.data;
+const ops = (await ADMIN.call('POST', '/departments', { name: 'Operations', code: 'OPS' })).json.data;
+const base = { employmentType: 'FULL_TIME', hireDate: '2026-01-05' };
+const m = (await ADMIN.call('POST', '/employees', { ...base, firstName: 'Mo', lastName: 'Manager', email: mail('mo'), departmentId: eng.id })).json.data;
+const e = (await ADMIN.call('POST', '/employees', { ...base, firstName: 'Eve', lastName: 'Emp', email: mail('eve'), departmentId: eng.id, reportingManagerId: m.id })).json.data;
+const o = (await ADMIN.call('POST', '/employees', { ...base, firstName: 'Ola', lastName: 'Ops', email: mail('ola'), departmentId: ops.id })).json.data;
+const join = async (emp, roles, name) => {
+  const inv = await ADMIN.call('POST', '/invitations', { email: emp.email, roleCodes: roles, employeeId: emp.id });
+  const S = new Session();
+  await S.call('POST', '/invitations/accept', { token: tokenOf(inv.json.data.inviteUrl), fullName: name, password: pw });
+  return S;
+};
+const M = await join(m, ['EMPLOYEE', 'MANAGER'], 'Mo Manager');
+const E = await join(e, ['EMPLOYEE'], 'Eve Emp');
+const O = await join(o, ['EMPLOYEE'], 'Ola Ops');
+
+const empty = await E.call('GET', '/me/notifications');
+check('new user starts with an empty inbox', empty.status === 200 && empty.json.data.unreadCount === 0, empty.json);
+const types = (await E.call('GET', '/leave-types')).json.data;
+const CL = types.find(t => t.code === 'CL');
+const req = await E.call('POST', '/me/leave/requests', { leaveTypeId: CL.id, startDate: '2026-12-28', endDate: '2026-12-29', reason: 'Family visit' });
+check('leave requested', req.status === 201, req.json);
+const mInbox = (await M.call('GET', '/me/notifications')).json.data;
+const ask = mInbox.items.find(n => n.type === 'LEAVE_REQUESTED');
+check('manager notified of the request', ask && ask.referenceId === req.json.data.id && ask.message.includes('Eve') && mInbox.unreadCount >= 1, mInbox);
+const oInbox = (await O.call('GET', '/me/notifications')).json.data;
+check('unrelated employee not notified', oInbox.items.length === 0, oInbox);
+const ap = await M.call('POST', `/leave-requests/${req.json.data.id}/approve`, { version: req.json.data.version });
+check('manager approves', ap.status === 200, ap.json);
+const eInbox = (await E.call('GET', '/me/notifications')).json.data;
+const ok = eInbox.items.find(n => n.type === 'LEAVE_APPROVED');
+check('employee notified of approval', ok && ok.referenceId === req.json.data.id && eInbox.unreadCount === 1, eInbox);
+const foreign = await M.call('POST', `/me/notifications/${ok.id}/read`);
+check('cannot mark someone else\'s notification', foreign.status === 404, foreign.json);
+const mark = await E.call('POST', `/me/notifications/${ok.id}/read`);
+const afterMark = (await E.call('GET', '/me/notifications?unreadOnly=true')).json.data;
+check('notification marked read', mark.status === 200 && afterMark.unreadCount === 0 && afterMark.items.length === 0, afterMark);
+const all = await M.call('POST', '/me/notifications/read-all');
+check('mark all read', all.status === 200 && all.json.data.updated >= 1 && (await M.call('GET', '/me/notifications')).json.data.unreadCount === 0, all.json);
+
+const req2 = await E.call('POST', '/me/leave/requests', { leaveTypeId: CL.id, startDate: '2026-12-30', endDate: '2026-12-30', reason: 'Errand' });
+await M.call('POST', `/leave-requests/${req2.json.data.id}/reject`, { comment: 'Release week', version: req2.json.data.version });
+const rej = (await E.call('GET', '/me/notifications')).json.data.items.find(n => n.type === 'LEAVE_REJECTED');
+check('employee notified of rejection with the reason', rej && rej.message.includes('Release week'), rej);
+
+const bad = await E.call('POST', '/announcements', { title: 'Hello', body: 'x' });
+check('employees cannot create announcements', bad.status === 403, bad.json);
+const noDept = await ADMIN.call('POST', '/announcements', { title: 'Team news', body: 'x', audienceType: 'DEPARTMENT' });
+check('department audience needs a department', noDept.status === 400, noDept.json);
+const a1 = await ADMIN.call('POST', '/announcements', { title: 'Office closed Friday', body: 'The office is closed for maintenance.' });
+check('draft announcement created', a1.status === 201 && a1.json.data.status === 'DRAFT', a1.json);
+const preFeed = (await E.call('GET', '/me/announcements')).json.data;
+check('drafts are not visible to employees', !preFeed.some(x => x.id === a1.json.data.id), preFeed);
+const ed = await ADMIN.call('PUT', `/announcements/${a1.json.data.id}`, { title: 'Office closed on Friday', body: 'Maintenance work.', version: a1.json.data.version });
+check('draft edited', ed.status === 200 && ed.json.data.title === 'Office closed on Friday', ed.json);
+const pub = await ADMIN.call('POST', `/announcements/${a1.json.data.id}/publish`, { version: ed.json.data.version });
+check('announcement published', pub.status === 200 && pub.json.data.status === 'PUBLISHED' && pub.json.data.publishedAt, pub.json);
+const editPub = await ADMIN.call('PUT', `/announcements/${a1.json.data.id}`, { title: 'Changed', body: 'x', version: pub.json.data.version });
+check('published announcement cannot be edited', editPub.status === 409, editPub.json);
+const a2 = await ADMIN.call('POST', '/announcements', { title: 'Engineering offsite', body: 'Offsite next month.', audienceType: 'DEPARTMENT', departmentId: eng.id });
+await ADMIN.call('POST', `/announcements/${a2.json.data.id}/publish`, { version: a2.json.data.version });
+const eFeed = (await E.call('GET', '/me/announcements')).json.data;
+const oFeed = (await O.call('GET', '/me/announcements')).json.data;
+check('company announcement reaches everyone', eFeed.some(x => x.id === a1.json.data.id) && oFeed.some(x => x.id === a1.json.data.id), [eFeed, oFeed]);
+check('department announcement reaches only that department', eFeed.some(x => x.id === a2.json.data.id) && !oFeed.some(x => x.id === a2.json.data.id), oFeed);
+const hidden = await O.call('POST', `/me/announcements/${a2.json.data.id}/read`);
+check('cannot mark an announcement outside your audience', hidden.status === 404, hidden.json);
+const rd = await E.call('POST', `/me/announcements/${a1.json.data.id}/read`);
+await E.call('POST', `/me/announcements/${a1.json.data.id}/read`);
+const eFeed2 = (await E.call('GET', '/me/announcements')).json.data;
+const oFeed2 = (await O.call('GET', '/me/announcements')).json.data;
+check('read state is per user', rd.status === 200 && eFeed2.find(x => x.id === a1.json.data.id).read === true
+  && oFeed2.find(x => x.id === a1.json.data.id).read === false, [eFeed2, oFeed2]);
+const arch = await ADMIN.call('POST', `/announcements/${a1.json.data.id}/archive`, { version: pub.json.data.version });
+check('archived announcement leaves the feed', arch.status === 200 && !(await E.call('GET', '/me/announcements')).json.data.some(x => x.id === a1.json.data.id), arch.json);
+const d = await ADMIN.call('POST', '/announcements', { title: 'Scratch draft', body: 'x' });
+const delPub = await ADMIN.call('DELETE', `/announcements/${a2.json.data.id}?version=1`);
+const del = await ADMIN.call('DELETE', `/announcements/${d.json.data.id}?version=${d.json.data.version}`);
+check('only drafts can be deleted', delPub.status === 409 && del.status === 200, [delPub.json, del.json]);
+const otherList = (await OTHER.call('GET', '/announcements')).json.data;
+const otherPub = await OTHER.call('POST', `/announcements/${a2.json.data.id}/archive`, { version: 1 });
+check('other company sees none of these announcements', otherList.length === 0 && otherPub.status === 404, [otherList, otherPub.json]);
+done();

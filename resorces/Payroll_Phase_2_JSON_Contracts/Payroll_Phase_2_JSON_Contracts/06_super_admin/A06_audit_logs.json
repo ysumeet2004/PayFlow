@@ -1,0 +1,193 @@
+{
+  "documentType": "page_api_contract",
+  "version": "1.0",
+  "page": {
+    "id": "A06",
+    "name": "Audit Logs",
+    "role": "super_admin",
+    "purpose": "Search and inspect immutable audit events with controlled export.",
+    "phase1Reference": "A06"
+  },
+  "resource": "AuditLog",
+  "frontendResponsibilities": [
+    "Render page using returned API data.",
+    "Perform basic client-side usability validation, but rely on backend validation for correctness.",
+    "Display loading, empty, success, validation-error and permission-error states.",
+    "Do not calculate payroll, decide authorization or infer access from hidden UI controls."
+  ],
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/audit-logs",
+      "operation": "list_or_read",
+      "authentication": "required",
+      "authorization": "Requires one or more permissions appropriate to super_admin; see permissions section.",
+      "request": {
+        "pathParameters": "As indicated by {parameter} in path.",
+        "queryParameters": "Filters and pagination where applicable.",
+        "body": null
+      },
+      "response": {
+        "success": true,
+        "message": "Audit Logs retrieved successfully",
+        "data": {
+          "id": "auditlog-uuid",
+          "status": "STATUS_ENUM",
+          "createdAt": "2026-11-15T10:30:00Z",
+          "updatedAt": "2026-11-15T10:30:00Z"
+        },
+        "meta": null
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/audit-logs/{auditLogId}",
+      "operation": "list_or_read",
+      "authentication": "required",
+      "authorization": "Requires one or more permissions appropriate to super_admin; see permissions section.",
+      "request": {
+        "pathParameters": "As indicated by {parameter} in path.",
+        "queryParameters": "Filters and pagination where applicable.",
+        "body": null
+      },
+      "response": {
+        "success": true,
+        "message": "Audit Logs retrieved successfully",
+        "data": {
+          "id": "auditlog-uuid",
+          "status": "STATUS_ENUM",
+          "createdAt": "2026-11-15T10:30:00Z",
+          "updatedAt": "2026-11-15T10:30:00Z"
+        },
+        "meta": null
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/audit-logs/export",
+      "operation": "create_or_workflow_action",
+      "authentication": "required",
+      "authorization": "Requires one or more permissions appropriate to super_admin; see permissions section.",
+      "request": {
+        "pathParameters": "As indicated by {parameter} in path.",
+        "queryParameters": "Filters and pagination where applicable.",
+        "body": {
+          "queryParameters": "Use documented filters, pagination and sorting where applicable.",
+          "body": "JSON body is required only for POST/PUT/PATCH operations; see endpoint operation descriptions."
+        }
+      },
+      "response": {
+        "success": true,
+        "message": "Operation completed successfully",
+        "data": {
+          "id": "auditlog-uuid",
+          "status": "UPDATED_OR_CREATED"
+        },
+        "meta": null
+      }
+    }
+  ],
+  "requestSchema": {
+    "queryParameters": "Use documented filters, pagination and sorting where applicable.",
+    "body": "JSON body is required only for POST/PUT/PATCH operations; see endpoint operation descriptions."
+  },
+  "responseSchema": {
+    "success": true,
+    "message": "Audit Logs retrieved successfully",
+    "data": {
+      "id": "auditlog-uuid",
+      "status": "STATUS_ENUM",
+      "createdAt": "2026-11-15T10:30:00Z",
+      "updatedAt": "2026-11-15T10:30:00Z"
+    },
+    "meta": null
+  },
+  "validationRules": [
+    "Validate required fields, formats, lengths, enum values and numeric ranges.",
+    "Validate that referenced IDs exist and are within the acting user's authorized scope.",
+    "Reject invalid state transitions and stale updates.",
+    "Return field-specific VALIDATION_ERROR responses for user-correctable input errors."
+  ],
+  "permissions": {
+    "role": "super_admin",
+    "requiredPermissions": [
+      "user:manage",
+      "role:manage",
+      "permission:manage",
+      "company_settings:manage",
+      "global_payroll_settings:manage",
+      "audit_log:read_export"
+    ],
+    "scope": "Apply self, team, HR, payroll, finance or system scope as appropriate; never treat a role name alone as sufficient resource authorization."
+  },
+  "businessRules": [
+    "Audit records are append-only for application users.",
+    "Restrict exports and mask secrets or sensitive personal data."
+  ],
+  "databaseEntities": [
+    "User",
+    "Role",
+    "Permission",
+    "UserRole",
+    "RolePermission",
+    "CompanySetting",
+    "Location",
+    "Holiday",
+    "PayrollSettingVersion",
+    "AuditLog"
+  ],
+  "relationships": "Use UUID foreign keys and effective-dated/versioned records where historical interpretation matters.",
+  "uiStates": [
+    "LOADING",
+    "SUCCESS_WITH_DATA",
+    "EMPTY",
+    "VALIDATION_ERROR",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "SERVER_ERROR"
+  ],
+  "audit": {
+    "required": true,
+    "events": [
+      "A06_VIEW_SENSITIVE_DATA",
+      "A06_CREATE_OR_UPDATE",
+      "APPROVAL_OR_STATUS_TRANSITION_WHEN_APPLICABLE"
+    ],
+    "capture": [
+      "actorUserId",
+      "actorEmployeeId if applicable",
+      "action",
+      "entityType",
+      "entityId",
+      "timestamp",
+      "correlationId",
+      "beforeAfterSummary where appropriate"
+    ]
+  },
+  "workflowConnections": {
+    "upstream": "Depends on authenticated user, organization configuration and relevant approved records.",
+    "downstream": "Emits domain events or updates records consumed by connected role workflows; use transactional outbox for reliable event publication where asynchronous processing is used."
+  },
+  "errorHandling": {
+    "commonCodes": [
+      "VALIDATION_ERROR",
+      "UNAUTHENTICATED",
+      "FORBIDDEN",
+      "NOT_FOUND",
+      "CONFLICT",
+      "BUSINESS_RULE_VIOLATION",
+      "INTERNAL_ERROR"
+    ],
+    "example": {
+      "success": false,
+      "message": "The requested operation is not allowed in the current state",
+      "code": "BUSINESS_RULE_VIOLATION",
+      "errors": []
+    }
+  },
+  "implementationNotes": [
+    "Use service-layer business rules; controllers should remain thin.",
+    "Use transactions for multi-entity changes.",
+    "Add integration tests for permission boundaries and invalid state transitions."
+  ]
+}

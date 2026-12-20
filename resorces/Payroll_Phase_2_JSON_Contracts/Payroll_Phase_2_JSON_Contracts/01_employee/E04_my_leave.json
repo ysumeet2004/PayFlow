@@ -1,0 +1,255 @@
+{
+  "documentType": "page_api_contract",
+  "version": "1.0",
+  "page": {
+    "id": "E04",
+    "name": "My Leave",
+    "role": "employee",
+    "purpose": "View leave balances and submit, inspect or request cancellation of leave.",
+    "phase1Reference": "E04"
+  },
+  "resource": "LeaveRequest",
+  "frontendResponsibilities": [
+    "Render page using returned API data.",
+    "Perform basic client-side usability validation, but rely on backend validation for correctness.",
+    "Display loading, empty, success, validation-error and permission-error states.",
+    "Do not calculate payroll, decide authorization or infer access from hidden UI controls."
+  ],
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/v1/me/leave/balances",
+      "operation": "list_or_read",
+      "authentication": "required",
+      "authorization": "Requires one or more permissions appropriate to employee; see permissions section.",
+      "request": {
+        "pathParameters": "As indicated by {parameter} in path.",
+        "queryParameters": "Filters and pagination where applicable.",
+        "body": null
+      },
+      "response": {
+        "success": true,
+        "message": "My Leave retrieved successfully",
+        "data": {
+          "id": "leaverequest-uuid",
+          "status": "STATUS_ENUM",
+          "createdAt": "2026-11-15T10:30:00Z",
+          "updatedAt": "2026-11-15T10:30:00Z"
+        },
+        "meta": null
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/leave/requests",
+      "operation": "list_or_read",
+      "authentication": "required",
+      "authorization": "Requires one or more permissions appropriate to employee; see permissions section.",
+      "request": {
+        "pathParameters": "As indicated by {parameter} in path.",
+        "queryParameters": "Filters and pagination where applicable.",
+        "body": null
+      },
+      "response": {
+        "success": true,
+        "message": "My Leave retrieved successfully",
+        "data": {
+          "id": "leaverequest-uuid",
+          "status": "STATUS_ENUM",
+          "createdAt": "2026-11-15T10:30:00Z",
+          "updatedAt": "2026-11-15T10:30:00Z"
+        },
+        "meta": null
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/leave/requests",
+      "operation": "create_or_workflow_action",
+      "authentication": "required",
+      "authorization": "Requires one or more permissions appropriate to employee; see permissions section.",
+      "request": {
+        "pathParameters": "As indicated by {parameter} in path.",
+        "queryParameters": "Filters and pagination where applicable.",
+        "body": {
+          "leaveTypeId": "UUID",
+          "startDate": "YYYY-MM-DD",
+          "endDate": "YYYY-MM-DD",
+          "duration": "FULL_DAY | HALF_DAY_FIRST | HALF_DAY_SECOND",
+          "reason": "string"
+        }
+      },
+      "response": {
+        "success": true,
+        "message": "Operation completed successfully",
+        "data": {
+          "id": "leaverequest-uuid",
+          "status": "UPDATED_OR_CREATED"
+        },
+        "meta": null
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/leave/requests/{requestId}",
+      "operation": "list_or_read",
+      "authentication": "required",
+      "authorization": "Requires one or more permissions appropriate to employee; see permissions section.",
+      "request": {
+        "pathParameters": "As indicated by {parameter} in path.",
+        "queryParameters": "Filters and pagination where applicable.",
+        "body": null
+      },
+      "response": {
+        "success": true,
+        "message": "My Leave retrieved successfully",
+        "data": {
+          "id": "leaverequest-uuid",
+          "status": "STATUS_ENUM",
+          "createdAt": "2026-11-15T10:30:00Z",
+          "updatedAt": "2026-11-15T10:30:00Z"
+        },
+        "meta": null
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/leave/requests/{requestId}/cancel",
+      "operation": "create_or_workflow_action",
+      "authentication": "required",
+      "authorization": "Requires one or more permissions appropriate to employee; see permissions section.",
+      "request": {
+        "pathParameters": "As indicated by {parameter} in path.",
+        "queryParameters": "Filters and pagination where applicable.",
+        "body": {
+          "leaveTypeId": "UUID",
+          "startDate": "YYYY-MM-DD",
+          "endDate": "YYYY-MM-DD",
+          "duration": "FULL_DAY | HALF_DAY_FIRST | HALF_DAY_SECOND",
+          "reason": "string"
+        }
+      },
+      "response": {
+        "success": true,
+        "message": "Operation completed successfully",
+        "data": {
+          "id": "leaverequest-uuid",
+          "status": "UPDATED_OR_CREATED"
+        },
+        "meta": null
+      }
+    }
+  ],
+  "requestSchema": {
+    "leaveTypeId": "UUID",
+    "startDate": "YYYY-MM-DD",
+    "endDate": "YYYY-MM-DD",
+    "duration": "FULL_DAY | HALF_DAY_FIRST | HALF_DAY_SECOND",
+    "reason": "string"
+  },
+  "responseSchema": {
+    "success": true,
+    "message": "My Leave retrieved successfully",
+    "data": {
+      "id": "leaverequest-uuid",
+      "status": "STATUS_ENUM",
+      "createdAt": "2026-11-15T10:30:00Z",
+      "updatedAt": "2026-11-15T10:30:00Z"
+    },
+    "meta": null
+  },
+  "validationRules": [
+    "Validate required fields, formats, lengths, enum values and numeric ranges.",
+    "Validate that referenced IDs exist and are within the acting user's authorized scope.",
+    "Reject invalid state transitions and stale updates.",
+    "Return field-specific VALIDATION_ERROR responses for user-correctable input errors."
+  ],
+  "permissions": {
+    "role": "employee",
+    "requiredPermissions": [
+      "employee:self:read",
+      "employee:self:update_limited",
+      "attendance:self:read",
+      "attendance:self:correction:create",
+      "leave:self:read",
+      "leave:self:create",
+      "payslip:self:read",
+      "salary:self:read",
+      "notification:self:read"
+    ],
+    "scope": "Apply self, team, HR, payroll, finance or system scope as appropriate; never treat a role name alone as sufficient resource authorization."
+  },
+  "businessRules": [
+    "Validate leave eligibility, available balance, overlapping requests, holidays and working-day policy server-side.",
+    "Approval is performed by the authorized manager or configured delegate."
+  ],
+  "databaseEntities": [
+    "Employee",
+    "User",
+    "Attendance",
+    "AttendanceCorrection",
+    "LeaveRequest",
+    "LeaveType",
+    "LeaveBalance",
+    "Payslip",
+    "PayrollRun",
+    "SalaryAssignment",
+    "SalaryComponent",
+    "Notification",
+    "Announcement"
+  ],
+  "relationships": "Use UUID foreign keys and effective-dated/versioned records where historical interpretation matters.",
+  "uiStates": [
+    "LOADING",
+    "SUCCESS_WITH_DATA",
+    "EMPTY",
+    "VALIDATION_ERROR",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "SERVER_ERROR"
+  ],
+  "audit": {
+    "required": true,
+    "events": [
+      "E04_VIEW_SENSITIVE_DATA",
+      "E04_CREATE_OR_UPDATE",
+      "APPROVAL_OR_STATUS_TRANSITION_WHEN_APPLICABLE"
+    ],
+    "capture": [
+      "actorUserId",
+      "actorEmployeeId if applicable",
+      "action",
+      "entityType",
+      "entityId",
+      "timestamp",
+      "correlationId",
+      "beforeAfterSummary where appropriate"
+    ]
+  },
+  "workflowConnections": {
+    "upstream": "Depends on authenticated user, organization configuration and relevant approved records.",
+    "downstream": "Emits domain events or updates records consumed by connected role workflows; use transactional outbox for reliable event publication where asynchronous processing is used."
+  },
+  "errorHandling": {
+    "commonCodes": [
+      "VALIDATION_ERROR",
+      "UNAUTHENTICATED",
+      "FORBIDDEN",
+      "NOT_FOUND",
+      "CONFLICT",
+      "BUSINESS_RULE_VIOLATION",
+      "INTERNAL_ERROR"
+    ],
+    "example": {
+      "success": false,
+      "message": "The requested operation is not allowed in the current state",
+      "code": "BUSINESS_RULE_VIOLATION",
+      "errors": []
+    }
+  },
+  "implementationNotes": [
+    "Use service-layer business rules; controllers should remain thin.",
+    "Use transactions for multi-entity changes.",
+    "Add integration tests for permission boundaries and invalid state transitions."
+  ]
+}
