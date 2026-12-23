@@ -44,7 +44,7 @@ export function Approvals() {
             <Table
               rows={leave.data ?? []}
               rowKey={(r) => r.id}
-              empty={<Empty title="No leave waiting for you" />}
+              empty={<Empty tone="good" title="No leave waiting for you">New requests from your team land here.</Empty>}
               columns={[
                 { key: 'who', header: 'Person', cell: (r) => r.employeeName },
                 { key: 'type', header: 'Type', cell: (r) => <LeaveName name={r.leaveTypeName} color={r.color} /> },
@@ -61,7 +61,7 @@ export function Approvals() {
             <Table
               rows={corrections.data ?? []}
               rowKey={(c) => c.id}
-              empty={<Empty title="No corrections waiting for you" />}
+              empty={<Empty tone="good" title="No corrections waiting for you">Attendance fixes your team asks for land here.</Empty>}
               columns={[
                 { key: 'who', header: 'Person', cell: (c) => c.employeeName },
                 { key: 'date', header: 'Date', cell: (c) => date(c.workDate) },

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../../lib/auth'
 import { ApiError } from '../../lib/api'
 import { ErrorNote, Input } from '../../components/ui'
-import { AuthShell } from './AuthShell'
+import { AuthShell, PhotoAside } from './AuthShell'
 
 export function Register() {
   const { register } = useAuth()
@@ -29,7 +29,7 @@ export function Register() {
   }
 
   return (
-    <AuthShell title="Set up payroll for your company" subtitle="You become the company admin. Invite HR, payroll and finance once you are in." footer={<>Already on PayFlow? <Link className="text-accent underline-offset-4 hover:underline" to="/login">Sign in</Link></>}>
+    <AuthShell title="Set up payroll for your company" subtitle="You become the company admin. Invite HR, payroll and finance once you are in." footer={<>Already on PayFlow? <Link className="text-accent underline-offset-4 hover:underline" to="/login">Sign in</Link></>} aside={<PhotoAside photo={{ src: "/assets/img/onboarding/register.jpg", alt: "A team working together on laptops" }} eyebrow="Ready in about 10 minutes" title="From sign-up to your first payroll in six short steps" points={["Company details", "Payroll settings", "Departments", "People", "Roles", "Review"]} />}>
       <form className="space-y-4" onSubmit={submit} noValidate>
         <Input label="Your full name" autoComplete="name" required value={form.fullName} onChange={set('fullName')} error={fe('fullName')} />
         <Input label="Work email" type="email" autoComplete="email" required value={form.email} onChange={set('email')} error={fe('email')} />

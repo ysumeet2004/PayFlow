@@ -28,7 +28,7 @@ export function NotificationsPanel({ onClose }: { onClose: () => void }) {
       </div>
       <div className="max-h-[60vh] overflow-y-auto">
         {inbox.isLoading && <div className="px-4"><Loading /></div>}
-        {inbox.data?.items.length === 0 && <div className="p-4"><Empty title="You are all caught up" /></div>}
+        {inbox.data?.items.length === 0 && <div className="p-4"><Empty tone="good" compact title="You are all caught up">Approvals and payroll updates show up here.</Empty></div>}
         <ul>
           {inbox.data?.items.map((n) => (
             <li key={n.id} className="border-b border-line/60 last:border-0">

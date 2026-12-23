@@ -7,6 +7,7 @@ import { date, shiftMonth, thisMonth } from '../../lib/format'
 import type { Period } from '../../lib/types'
 import { Badge, Card, Empty, Loadable, PageHeader, Table } from '../../components/ui'
 import { FormModal } from '../../components/FormModal'
+import { CalendarClock } from 'lucide-react'
 
 export function Payroll() {
   const { has } = useAuth()
@@ -23,7 +24,7 @@ export function Payroll() {
             rows={periods.data ?? []}
             rowKey={(p) => p.id}
             onRow={(p) => navigate('/app/payroll/' + p.id)}
-            empty={<Empty title="No payroll months yet">Payroll settings need to be active first. Check them in <Link className="text-accent hover:underline" to="/app/settings">company settings</Link>.</Empty>}
+            empty={<Empty icon={CalendarClock} title="No payroll months yet">Payroll settings need to be active first. Check them in <Link className="text-accent hover:underline" to="/app/settings">company settings</Link>.</Empty>}
             columns={[
               { key: 'name', header: 'Month', cell: (p) => p.name },
               { key: 'cut', header: 'Attendance up to', cell: (p) => date(p.cutoffDate) },

@@ -7,6 +7,7 @@ import { addDays, date, dateInZone, dateTime, toInstant, today } from '../lib/fo
 import type { Announcement } from '../lib/types'
 import { Badge, Card, Empty, Loadable, PageHeader, Tabs } from '../components/ui'
 import { FormModal } from '../components/FormModal'
+import { Megaphone } from 'lucide-react'
 
 function Feed() {
   const { act, busy } = useAct()
@@ -24,7 +25,7 @@ function Feed() {
             </li>
           ))}
         </ul>
-      ) : <Empty title="No announcements" />}
+      ) : <Empty icon={Megaphone} title="No announcements">Company news from HR shows up here.</Empty>}
     </Loadable>
   )
 }
@@ -61,7 +62,7 @@ function Manage() {
               </li>
             ))}
           </ul>
-        ) : <Empty title="Nothing written yet" />}
+        ) : <Empty icon={Megaphone} title="Nothing written yet" action={<button className="btn btn-primary" onClick={() => setEditing('new')}>Write announcement</button>}>Drafts stay private until you publish them to the whole company.</Empty>}
       </Loadable>
       {editing && (
         <FormModal

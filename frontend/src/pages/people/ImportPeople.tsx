@@ -8,6 +8,7 @@ import type { ImportBatch, ImportRow } from '../../lib/types'
 import { Badge, Card, Empty, Loadable, PageHeader, Stat, Table } from '../../components/ui'
 import { FormModal } from '../../components/FormModal'
 import { ImportRows, Templates, Upload } from '../../components/Upload'
+import { FileSpreadsheet } from 'lucide-react'
 
 const columns = ['employee_code', 'first_name', 'last_name', 'email', 'phone', 'date_of_birth', 'employment_type', 'hire_date', 'department', 'designation', 'location', 'manager_code', 'monthly_ctc']
 const heading = (c: string) => (c.charAt(0).toUpperCase() + c.slice(1)).replace(/_/g, ' ')
@@ -27,7 +28,7 @@ export function ImportPeople() {
             rows={batches.data ?? []}
             rowKey={(b) => b.id}
             onRow={(b) => navigate('/app/employees/import/' + b.id)}
-            empty={<Empty title="No imports yet" />}
+            empty={<Empty icon={FileSpreadsheet} title="No imports yet">Upload a CSV to add many people at once. You can check every row before anything is saved.</Empty>}
             columns={[
               { key: 'file', header: 'File', cell: (b) => b.fileName },
               { key: 'when', header: 'Uploaded', cell: (b) => dateTime(b.createdAt) },

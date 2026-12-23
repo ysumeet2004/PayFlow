@@ -8,6 +8,7 @@ import { date, duration, label, number, thisMonth } from '../../lib/format'
 import type { Company, PayrollSettings, PayrollSettingsOverview } from '../../lib/types'
 import { Badge, Card, Empty, Facts, Loadable, Loading, Table } from '../../components/ui'
 import { Form, FormModal, type FieldDef } from '../../components/FormModal'
+import { SlidersHorizontal } from 'lucide-react'
 
 const months = Array.from({ length: 12 }, (_, i) => ({ value: String(i + 1), label: new Date(Date.UTC(2000, i, 1)).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' }) }))
 
@@ -131,7 +132,7 @@ export function PayrollRules({ onDone }: { onDone?: () => void }) {
           </Card>
         )}
         {active && <Card title="In use" action={manage && !draft && <button className="btn btn-primary" onClick={() => setEditing(true)}>Draft a change</button>}><SettingsFacts s={active} /></Card>}
-        {!active && !draft && <Empty title="No payroll settings yet">{manage && <button className="btn btn-primary mt-3" onClick={() => setEditing(true)}>Set them up</button>}</Empty>}
+        {!active && !draft && <Empty icon={SlidersHorizontal} title="No payroll settings yet" action={manage && <button className="btn btn-primary" onClick={() => setEditing(true)}>Set them up</button>}>Pay day, working days and rounding decide how every payroll is calculated.</Empty>}
         {retired.length > 0 && <Card title="Earlier settings"><Table rows={retired} rowKey={(h) => h.id} columns={[{ key: 'v', header: 'Version', cell: (h) => h.versionNo }, { key: 'f', header: 'Applied from', cell: (h) => date(h.effectiveFrom) }, { key: 's', header: 'Status', cell: (h) => <Badge status={h.status} /> }]} /></Card>}
         {editing && (
           <FormModal

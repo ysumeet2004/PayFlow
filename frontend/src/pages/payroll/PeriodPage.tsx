@@ -9,6 +9,7 @@ import type { PayrollInput, Period, Readiness, Run } from '../../lib/types'
 import { Badge, Card, Empty, Loadable, PageHeader, Table, Tabs } from '../../components/ui'
 import { FormModal, options } from '../../components/FormModal'
 import { RunPanel } from './RunPanel'
+import { ListPlus, Play } from 'lucide-react'
 
 const inputTypes = options('BONUS', 'ARREARS', 'ONE_TIME_EARNING', 'REIMBURSEMENT', 'ONE_TIME_DEDUCTION', 'OVERTIME_HOURS')
 
@@ -50,7 +51,7 @@ function Inputs({ period }: { period: Period }) {
         <Table
           rows={inputs.data ?? []}
           rowKey={(i) => i.id}
-          empty={<Empty title="Nothing extra this month" />}
+          empty={<Empty icon={ListPlus} compact title="Nothing extra this month">Bonuses, reimbursements and one-off deductions for this month go here.</Empty>}
           columns={[
             { key: 'who', header: 'Person', cell: (i) => <>{i.employeeName}<span className="block text-xs text-muted">{i.employeeCode}</span></> },
             { key: 'what', header: 'For', cell: (i) => <>{i.label}<span className="block text-xs text-muted">{label(i.inputType)}{i.notes && `, ${i.notes}`}</span></> },
@@ -142,7 +143,7 @@ export function PeriodPage() {
             {tab === 'run' && (
               <Loadable q={runs}>
                 {run ? <RunPanel key={run.id} run={run} /> : (
-                  <Empty title="No run for this month yet">
+                  <Empty icon={Play} title="No run for this month yet">
                     {has('payroll_run:create') ? <><p>Starting a run does not pay anyone. You calculate and review it first.</p><button className="btn btn-primary mt-4" disabled={busy} onClick={() => act(() => post(`/payroll-periods/${p.id}/runs`), 'Run started')}>Start the run</button></> : 'A payroll admin starts it.'}
                   </Empty>
                 )}

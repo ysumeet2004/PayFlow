@@ -3,6 +3,7 @@ import { useDownload } from '../../lib/act'
 import { date, money } from '../../lib/format'
 import type { Payslip } from '../../lib/types'
 import { Card, Empty, Loadable, PageHeader, Table } from '../../components/ui'
+import { Receipt } from 'lucide-react'
 
 export function MyPayslips() {
   const payslips = useGet<Payslip[]>('/me/payslips')
@@ -15,7 +16,7 @@ export function MyPayslips() {
           <Table
             rows={payslips.data ?? []}
             rowKey={(p) => p.id}
-            empty={<Empty title="No payslips yet">Your first one appears here once payroll is published.</Empty>}
+            empty={<Empty icon={Receipt} title="No payslips yet">Your first one appears here once payroll is published.</Empty>}
             columns={[
               { key: 'period', header: 'Month', cell: (p) => p.periodName },
               { key: 'gross', header: 'Gross', align: 'right', cell: (p) => money(p.grossPay, p.currency) },

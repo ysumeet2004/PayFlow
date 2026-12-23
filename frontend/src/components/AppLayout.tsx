@@ -10,6 +10,7 @@ import { navigation } from '../lib/nav'
 import { get } from '../lib/api'
 import { Logo } from './Logo'
 import { NotificationsPanel } from './NotificationsPanel'
+import { ThemeToggle } from './ThemeToggle'
 
 type Inbox = { unreadCount: number }
 
@@ -113,6 +114,7 @@ export function AppLayout() {
                 )}
               </button>
             )}
+            <ThemeToggle />
             <div className="hidden text-right sm:block">
               <div className="text-sm text-ink">{me.fullName}</div>
               <div className="text-xs text-muted">{me.activeCompany?.roles.map((r) => roleNames[r] ?? r).join(', ')}</div>

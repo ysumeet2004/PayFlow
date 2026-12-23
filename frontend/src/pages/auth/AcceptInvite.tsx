@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { useAuth } from '../../lib/auth'
 import { ApiError, post } from '../../lib/api'
 import { ErrorNote, Input, Loading } from '../../components/ui'
-import { AuthShell } from './AuthShell'
+import { AuthShell, PhotoAside } from './AuthShell'
 
 type Preview = { companyName: string; email: string; fullName?: string; roleCodes: string[]; status: string; accountExists?: boolean }
 
@@ -60,7 +60,7 @@ export function AcceptInvite() {
     )
   }
   return (
-    <AuthShell title={`Join ${preview.companyName}`} subtitle={`Invitation for ${preview.email}`}>
+    <AuthShell title={`Join ${preview.companyName}`} subtitle={`Invitation for ${preview.email}`} aside={<PhotoAside photo={{ src: "/assets/img/onboarding/invite.jpg", alt: "A team gathered in a bright office" }} eyebrow="You are invited" title={`${preview.companyName} runs payroll on PayFlow`} points={["See your payslips", "Request leave", "Fix attendance", "Keep bank details current"]} />}>
       {needsLogin ? (
         <div className="space-y-4">
           <p className="text-sm text-muted">You already have a PayFlow account. Sign in with {preview.email}, then open this link again to accept.</p>

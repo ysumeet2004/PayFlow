@@ -7,6 +7,7 @@ import type { AttendanceDay, AttendanceMonth, Correction } from '../../lib/types
 import { Badge, Card, Empty, Loadable, PageHeader, Table } from '../../components/ui'
 import { FormModal, options, type FieldDef } from '../../components/FormModal'
 import { MonthCalendar, MonthPicker } from '../../components/MonthCalendar'
+import { ClipboardCheck } from 'lucide-react'
 
 const fields: FieldDef[] = [
   { name: 'workDate', label: 'Date', type: 'date', required: true },
@@ -45,7 +46,7 @@ export function MyAttendance() {
           <Table
             rows={corrections.data ?? []}
             rowKey={(c) => c.id}
-            empty={<Empty title="No corrections requested" />}
+            empty={<Empty icon={ClipboardCheck} title="No corrections requested">If a day looks wrong, ask for a correction and your manager reviews it.</Empty>}
             columns={[
               { key: 'date', header: 'Date', cell: (c) => date(c.workDate) },
               { key: 'ask', header: 'Requested', cell: (c) => <>{label(c.requestedStatus)}{c.requestedClockInAt && <span className="num text-muted"> {time(c.requestedClockInAt, c.timezone)} – {time(c.requestedClockOutAt, c.timezone)}</span>}</> },

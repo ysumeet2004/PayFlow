@@ -5,6 +5,7 @@ import { useAuth } from '../lib/auth'
 import { dateTime, label } from '../lib/format'
 import type { Invitation, IssuedInvitation } from '../lib/types'
 import { Badge, Empty, Table } from './ui'
+import { Send } from 'lucide-react'
 
 export function InviteLink({ url }: { url: string }) {
   const toast = useToast()
@@ -35,7 +36,7 @@ export function InvitationList({ rows, onLink }: { rows: Invitation[]; onLink: (
     <Table
       rows={rows}
       rowKey={(i) => i.id}
-      empty={<Empty title="No invitations waiting" />}
+      empty={<Empty icon={Send} title="No invitations waiting">Invite someone and they stay listed here until they accept.</Empty>}
       columns={[
         { key: 'who', header: 'Invited', cell: (i) => <>{i.fullName ?? i.email}{i.fullName && <span className="block text-xs text-muted">{i.email}</span>}</> },
         { key: 'for', header: 'For', cell: (i) => i.purpose === 'SELF_ONBOARDING' ? 'Self-onboarding' : i.roleCodes.map(label).join(', ') },

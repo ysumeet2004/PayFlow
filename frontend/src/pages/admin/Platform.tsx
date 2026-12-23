@@ -8,6 +8,7 @@ import { Badge, Card, Empty, Input, Loadable, Modal, PageHeader, Stat, Table, Ta
 import { FormModal, options } from '../../components/FormModal'
 import { Pager } from '../../components/Pager'
 import { InviteLink } from '../../components/Invitations'
+import { Building2, History, KeyRound } from 'lucide-react'
 
 function Companies() {
   const companies = useGet<PlatformCompany[]>('/platform/companies')
@@ -24,7 +25,7 @@ function Companies() {
         <Table
           rows={found.slice(page * size, (page + 1) * size)}
           rowKey={(c) => c.id}
-          empty={<Empty title={search ? 'No company matches' : 'No companies yet'} />}
+          empty={<Empty icon={search ? undefined : Building2} tone={search ? 'search' : 'neutral'} title={search ? 'No company matches' : 'No companies yet'}>{search ? 'Try another name.' : 'Companies appear here as soon as they register.'}</Empty>}
           columns={[
             { key: 'n', header: 'Company', cell: (c) => <>{c.displayName}<span className="block text-xs text-muted">{c.countryCode}, {c.currency}</span></> },
             { key: 'm', header: 'Members', align: 'right', cell: (c) => c.memberCount },
@@ -69,7 +70,7 @@ function Audit() {
         <Table
           rows={events.data ?? []}
           rowKey={(e) => e.id}
-          empty={<Empty title="Nothing recorded yet" />}
+          empty={<Empty icon={History} title="Nothing recorded yet">Platform actions are logged here as they happen.</Empty>}
           columns={[
             { key: 't', header: 'When', cell: (e) => dateTime(e.occurredAt) },
             { key: 'a', header: 'Event', cell: (e) => label(e.action) },
@@ -91,7 +92,7 @@ function Encryption() {
         <Card title="Encryption key" action={k.pending > 0 && <button className="btn btn-primary" onClick={() => setOpen(true)}>Re-encrypt {k.pending}</button>}>
           <p className="mb-5 max-w-prose text-sm text-muted">Bank account numbers and tax IDs are encrypted with key <span className="font-mono text-ink">{k.currentKeyId}</span>. {k.pending ? `${k.pending} values still use an older key.` : 'Nothing uses an older key.'}</p>
           {k.unreadable > 0 && <p className="mb-5 text-sm text-bad">{k.unreadable} values use a key that is not configured and cannot be read.</p>}
-          <Table rows={k.usage} rowKey={(u) => u.keyId} empty={<Empty title="Nothing encrypted yet" />} columns={[{ key: 'k', header: 'Key', cell: (u) => <span className="font-mono">{u.keyId}</span> }, { key: 'b', header: 'Bank accounts', align: 'right', cell: (u) => u.bankAccounts }, { key: 't', header: 'Tax IDs', align: 'right', cell: (u) => u.taxIds }, { key: 'c', header: 'Use', cell: (u) => u.current ? 'Current' : u.configured ? 'Older' : 'Not configured' }]} />
+          <Table rows={k.usage} rowKey={(u) => u.keyId} empty={<Empty icon={KeyRound} title="Nothing encrypted yet" />} columns={[{ key: 'k', header: 'Key', cell: (u) => <span className="font-mono">{u.keyId}</span> }, { key: 'b', header: 'Bank accounts', align: 'right', cell: (u) => u.bankAccounts }, { key: 't', header: 'Tax IDs', align: 'right', cell: (u) => u.taxIds }, { key: 'c', header: 'Use', cell: (u) => u.current ? 'Current' : u.configured ? 'Older' : 'Not configured' }]} />
           {open && <FormModal title="Re-encrypt with the current key?" intro={`Type ${k.currentKeyId} to confirm. Keep the older key configured until this has finished.`} fields={[{ name: 'confirmKeyId', label: 'Key name', required: true, wide: true }]} submitLabel="Re-encrypt" done="Re-encryption finished" onClose={() => setOpen(false)} onSubmit={async (p) => {
             const result = await post<{ failures: { displayName: string; error: string }[] }>('/platform/data-key/rotate', p)
             if (result.failures?.length) throw new ApiError(500, 'These companies could not be re-encrypted. All the others are done.', undefined, undefined, result.failures.map((f) => ({ field: f.displayName, message: f.error })))

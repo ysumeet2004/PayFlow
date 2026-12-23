@@ -8,6 +8,7 @@ import type { Breakdown, SalaryComponent, SalaryStructure, StructureVersion } fr
 import { Badge, Card, Empty, ErrorNote, Loadable, Modal, PageHeader, Table, Tabs } from '../../components/ui'
 import { FormModal } from '../../components/FormModal'
 import { BreakdownTable } from '../../components/Breakdown'
+import { Layers, ListPlus } from 'lucide-react'
 
 const calculations = [
   { value: 'FIXED', label: 'Fixed amount' },
@@ -104,7 +105,7 @@ function Structures({ components }: { components: SalaryComponent[] }) {
       {manage && <div className="mb-4 flex justify-end"><button className="btn btn-primary" onClick={() => setDialog({ kind: 'new' })}>Add structure</button></div>}
       <Loadable q={structures}>
         <div className="space-y-6">
-          {!structures.data?.length && <Empty title="No salary structures yet" />}
+          {!structures.data?.length && <Empty icon={Layers} title="No salary structures yet">A structure splits a salary into basic, allowances and deductions. People need one before they can be paid.</Empty>}
           {structures.data?.map((s) => {
             const versions = [...s.versions].sort((a, b) => b.versionNo - a.versionNo)
             return (
@@ -140,7 +141,7 @@ function Structures({ components }: { components: SalaryComponent[] }) {
                         <Table
                           rows={[...v.items].sort((a, b) => a.sortOrder - b.sortOrder)}
                           rowKey={(i) => i.componentId}
-                          empty={<Empty title="No components yet" />}
+                          empty={<Empty icon={ListPlus} compact title="No components yet" />}
                           columns={[
                             { key: 'c', header: 'Component', cell: (i) => i.componentName },
                             { key: 'k', header: 'Kind', cell: (i) => kinds.find((k) => k.value === i.kind)?.label },

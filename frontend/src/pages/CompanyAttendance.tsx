@@ -8,6 +8,7 @@ import type { AttendanceImport, AttendanceMonth, AttendanceRecord } from '../lib
 import { Badge, Card, Empty, ErrorNote, Input, Loadable, Modal, PageHeader, Select, Table } from '../components/ui'
 import { FormModal, options, type FieldDef } from '../components/FormModal'
 import { ImportRows, Templates, Upload } from '../components/Upload'
+import { CalendarCheck } from 'lucide-react'
 
 const statuses = ['PRESENT', 'ABSENT', 'HALF_DAY', 'ON_LEAVE', 'HOLIDAY', 'WEEKEND']
 
@@ -97,7 +98,7 @@ export function CompanyAttendance() {
           <Table
             rows={records.data ?? []}
             rowKey={(r) => r.id}
-            empty={<Empty title="No records in this range" />}
+            empty={<Empty icon={CalendarCheck} title="No records in this range">Try a wider date range, or check that people are clocking in.</Empty>}
             columns={[
               { key: 'who', header: 'Person', cell: (r) => r.employeeName },
               { key: 'date', header: 'Date', cell: (r) => date(r.workDate) },

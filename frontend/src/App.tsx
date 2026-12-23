@@ -7,6 +7,7 @@ import { Login } from './pages/auth/Login'
 import { Register } from './pages/auth/Register'
 import { AcceptInvite } from './pages/auth/AcceptInvite'
 import { Dashboard } from './pages/Dashboard'
+import { Building2 } from 'lucide-react'
 
 function page<M>(load: () => Promise<M>, pick: (module: M) => ComponentType) {
   return lazy(async () => ({ default: pick(await load()) }))
@@ -53,7 +54,7 @@ function Home() {
 function Start() {
   const { me, has } = useAuth()
   const company = me?.activeCompany
-  if (!company) return me?.platformAdmin ? <Navigate to="/app/platform" replace /> : <Empty title="You do not belong to a company right now">Ask your company admin to invite you or restore your access.</Empty>
+  if (!company) return me?.platformAdmin ? <Navigate to="/app/platform" replace /> : <Empty icon={Building2} title="You do not belong to a company right now">Ask your company admin to invite you or restore your access.</Empty>
   if (has('company:update') && company.onboardingStatus !== 'COMPLETED') return <Navigate to="/app/setup" replace />
   if (!company.employeeId && has('self:profile')) return <Navigate to="/app/me/profile" replace />
   return <Dashboard />
@@ -61,7 +62,7 @@ function Start() {
 
 function Show({ when, any, children }: { when?: boolean; any?: string[]; children: ReactNode }) {
   const { hasAny } = useAuth()
-  if (when === false || (any && !hasAny(...any))) return <Empty title="You do not have access to this">Ask a company admin if you need it.</Empty>
+  if (when === false || (any && !hasAny(...any))) return <Empty tone="locked" title="You do not have access to this">Ask a company admin if you need it.</Empty>
   return <Suspense fallback={<Loading />}>{children}</Suspense>
 }
 

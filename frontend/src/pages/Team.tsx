@@ -6,6 +6,7 @@ import { Badge, Card, Empty, Loadable, Modal, PageHeader, Table } from '../compo
 import { LeaveDates, LeaveName } from '../components/Leave'
 import { MonthCalendar, MonthPicker } from '../components/MonthCalendar'
 import { Pager } from '../components/Pager'
+import { UsersRound } from 'lucide-react'
 
 function Member({ person, onClose }: { person: Employee; onClose: () => void }) {
   const [month, setMonth] = useState(thisMonth())
@@ -35,7 +36,7 @@ export function Team() {
               rows={people.data?.items ?? []}
               rowKey={(e) => e.id}
               onRow={setOpen}
-              empty={<Empty title="Nobody reports to you yet" />}
+              empty={<Empty icon={UsersRound} title="Nobody reports to you yet">People appear here once HR sets you as their manager.</Empty>}
               columns={[
                 { key: 'name', header: 'Name', cell: (e) => <>{e.fullName}<span className="block text-xs text-muted">{e.designation?.name ?? e.employeeCode}</span></> },
                 { key: 'dept', header: 'Department', cell: (e) => e.department?.name ?? '—' },

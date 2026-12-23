@@ -1,5 +1,6 @@
 import { type ReactNode, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes, useEffect, useId, useRef } from 'react'
 import clsx from 'clsx'
+import { CircleCheck, Inbox, Lock, SearchX, type LucideIcon } from 'lucide-react'
 import { ApiError } from '../lib/api'
 import { label as human } from '../lib/format'
 
@@ -121,11 +122,19 @@ export function ErrorNote({ error }: { error: unknown }) {
   )
 }
 
-export function Empty({ title, children }: { title: string; children?: ReactNode }) {
+type EmptyTone = 'neutral' | 'good' | 'locked' | 'search'
+const toneIcon: Record<EmptyTone, LucideIcon> = { neutral: Inbox, good: CircleCheck, locked: Lock, search: SearchX }
+
+export function Empty({ title, children, icon, tone = 'neutral', action, compact }: { title: string; children?: ReactNode; icon?: LucideIcon; tone?: EmptyTone; action?: ReactNode; compact?: boolean }) {
+  const Icon = icon ?? toneIcon[tone]
   return (
-    <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-line px-6 py-12 text-center">
-      <p className="text-ink">{title}</p>
-      {children && <div className="mt-2 max-w-md text-sm text-muted">{children}</div>}
+    <div className={clsx('empty', `empty-${tone}`, compact && 'empty-compact')}>
+      <span className="empty-mark" aria-hidden>
+        <Icon className="h-5 w-5" strokeWidth={1.6} />
+      </span>
+      <p className="mt-9 font-display text-lg tracking-tight text-ink">{title}</p>
+      {children && <div className="mt-1.5 max-w-md text-sm text-muted">{children}</div>}
+      {action && <div className="mt-5 flex flex-wrap justify-center gap-2">{action}</div>}
     </div>
   )
 }
@@ -201,7 +210,7 @@ function Dialog({ title, onClose, children, wide }: { title: string; onClose: ()
     <dialog
       ref={ref}
       aria-labelledby={heading}
-      className={clsx('card m-auto max-h-[90vh] w-[calc(100vw-2rem)] overflow-y-auto p-0 text-ink backdrop:bg-black/70', wide ? 'max-w-4xl' : 'max-w-lg')}
+      className={clsx('card m-auto max-h-[90vh] w-[calc(100vw-2rem)] overflow-y-auto p-0 text-ink', wide ? 'max-w-4xl' : 'max-w-lg')}
       onCancel={(e) => {
         e.preventDefault()
         onClose()
@@ -256,8 +265,8 @@ export function Loadable({ q, children }: { q: QueryState; children: ReactNode }
   if (q.isLoading) return <Loading />
   if (q.error) {
     const status = q.error instanceof ApiError ? q.error.status : 0
-    if (status === 403) return <Empty title="You do not have access to this">Ask a company admin if you need it.</Empty>
-    if (status === 404) return <Empty title="Not found">It may have been removed, or the link is wrong.</Empty>
+    if (status === 403) return <Empty tone="locked" title="You do not have access to this">Ask a company admin if you need it.</Empty>
+    if (status === 404) return <Empty tone="search" title="Not found">It may have been removed, or the link is wrong.</Empty>
     return (
       <div className="space-y-3">
         <ErrorNote error={q.error} />

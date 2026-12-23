@@ -68,7 +68,7 @@ export function People() {
               rows={people.data?.items ?? []}
               rowKey={(e) => e.id}
               onRow={(e) => navigate('/app/employees/' + e.id)}
-              empty={<Empty title="Nobody matches">Try a different search or filter.</Empty>}
+              empty={<Empty tone="search" title="Nobody matches">Try a different search or filter.</Empty>}
               columns={[
                 { key: 'name', header: 'Name', cell: (e) => <>{e.fullName}<span className="block text-xs text-muted">{e.employeeCode}</span></> },
                 { key: 'role', header: 'Designation', cell: (e) => e.designation?.name ?? '—' },

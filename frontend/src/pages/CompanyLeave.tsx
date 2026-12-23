@@ -8,6 +8,7 @@ import type { LeavePolicy, LeaveRequest, LeaveType } from '../lib/types'
 import { Badge, Card, Empty, Input, Loadable, Modal, PageHeader, Select, Table, Tabs } from '../components/ui'
 import { FormModal, type FieldDef } from '../components/FormModal'
 import { LeaveDates, LeaveName } from '../components/Leave'
+import { CalendarRange, ScrollText } from 'lucide-react'
 
 const accruals = [{ value: 'ANNUAL_UPFRONT', label: 'All at once each year' }, { value: 'MONTHLY', label: 'A share every month' }, { value: 'NONE', label: 'No entitlement' }]
 const policyFields: FieldDef[] = [
@@ -37,7 +38,7 @@ function Requests() {
         <Table
           rows={requests.data ?? []}
           rowKey={(r) => r.id}
-          empty={<Empty title="No leave in this range" />}
+          empty={<Empty icon={CalendarRange} title="No leave in this range">Nobody is off in these dates. Try a wider range.</Empty>}
           columns={[
             { key: 'who', header: 'Person', cell: (r) => r.employeeName },
             { key: 'type', header: 'Type', cell: (r) => <LeaveName name={r.leaveTypeName} color={r.color} /> },
@@ -66,7 +67,7 @@ function Policies({ type, onClose }: { type: LeaveType; onClose: () => void }) {
         <Table
           rows={policies.data ?? []}
           rowKey={(p) => p.id}
-          empty={<Empty title="No policy yet" />}
+          empty={<Empty icon={ScrollText} title="No policy yet">Without a policy this leave type gives no days. Add one to set the yearly entitlement.</Empty>}
           columns={[
             { key: 'v', header: 'Version', cell: (p) => <>{p.versionNo}<span className="block text-xs text-muted">from {date(p.effectiveFrom)}</span></> },
             { key: 'days', header: 'Days', cell: (p) => p.accrual === 'NONE' ? 'No entitlement' : <>{number(p.entitlementDays, 1)} a year<span className="block text-xs text-muted">{accruals.find((a) => a.value === p.accrual)?.label}</span></> },

@@ -8,6 +8,7 @@ import { date, duration, today } from '../../lib/format'
 import type { Department, Designation, Holiday, JobLevel, Location, WorkSchedule } from '../../lib/types'
 import { Badge, Card, Empty, Loadable, PageHeader, Select, Table, Tabs, type Column } from '../../components/ui'
 import { FormModal, type FieldDef, type Payload } from '../../components/FormModal'
+import { Layers, CalendarDays } from 'lucide-react'
 
 type Item = { id: string; status: string; version: number }
 
@@ -23,7 +24,7 @@ function Catalog<T extends Item>({ title, noun, path, listPath, columns, fields,
         <Table
           rows={list.data ?? []}
           rowKey={(i) => i.id}
-          empty={<Empty title={`No ${title.toLowerCase()} yet`} />}
+          empty={<Empty icon={Layers} title={`No ${title.toLowerCase()} yet`}>Add the first one and it becomes available on every person's profile.</Empty>}
           columns={[
             ...columns,
             { key: 'status', header: 'Status', cell: (i) => <Badge status={i.status} /> },
@@ -181,7 +182,7 @@ function Holidays() {
         <Table
           rows={holidays.data ?? []}
           rowKey={(h) => h.id}
-          empty={<Empty title={`No holidays in ${year}`}>Holidays are not counted as leave or as working days.</Empty>}
+          empty={<Empty icon={CalendarDays} title={`No holidays in ${year}`}>Holidays are not counted as leave or as working days.</Empty>}
           columns={[
             { key: 'd', header: 'Date', cell: (h) => date(h.date) },
             { key: 'n', header: 'Holiday', cell: (h) => h.name },

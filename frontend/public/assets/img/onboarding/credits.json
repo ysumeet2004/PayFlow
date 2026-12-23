@@ -1,0 +1,13 @@
+{
+  "note": "Photographs used on the sign-up, invitation and company setup screens. All from Unsplash under the Unsplash License (free for commercial use, no permission needed): https://unsplash.com/license",
+  "photos": [
+    { "file": "register.jpg", "use": "Register page", "alt": "A team working together on laptops around a table", "source": "https://images.unsplash.com/photo-1522071820081-009f0129c71c" },
+    { "file": "invite.jpg", "use": "Accept invitation page", "alt": "A team gathered in a bright office for a talk", "source": "https://images.unsplash.com/photo-1556761175-5973dc0f32e7" },
+    { "file": "company.jpg", "use": "Setup: company details", "alt": "A bright desk by tall office windows", "source": "https://images.unsplash.com/photo-1497215728101-856f4ea42174" },
+    { "file": "payroll.jpg", "use": "Setup: payroll settings", "alt": "Tax forms and a calculator on a desk", "source": "https://images.unsplash.com/photo-1554224155-6726b3ff858f" },
+    { "file": "departments.jpg", "use": "Setup: departments", "alt": "A team planning with sticky notes on a wall", "source": "https://images.unsplash.com/photo-1552664730-d307ca884978" },
+    { "file": "people.jpg", "use": "Setup: people", "alt": "Two coworkers looking at a laptop together", "source": "https://images.unsplash.com/photo-1531482615713-2afd69097998" },
+    { "file": "roles.jpg", "use": "Setup: roles", "alt": "Two people shaking hands in an office", "source": "https://images.unsplash.com/photo-1521791136064-7986c2920216" },
+    { "file": "review.jpg", "use": "Setup: review", "alt": "Two colleagues giving a high five at a desk", "source": "https://images.unsplash.com/photo-1600880292203-757bb62b4baf" }
+  ]
+}

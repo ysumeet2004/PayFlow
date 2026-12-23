@@ -10,6 +10,7 @@ import type { DepartmentTotal, Payslip, Run, RunEvent, RunException, RunResult, 
 import { Badge, Card, Empty, Loadable, Modal, Stat, Table, Tabs } from '../../components/ui'
 import { FormModal } from '../../components/FormModal'
 import { LineGroup } from '../../components/Breakdown'
+import { Calculator, UsersRound } from 'lucide-react'
 
 const steps = [
   { label: 'Calculate', after: ['CALCULATED', 'SUBMITTED', 'APPROVED', 'FINALIZED'] },
@@ -147,7 +148,7 @@ export function RunPanel({ run }: { run: Run }) {
           value={tab}
           onChange={setTab}
         />
-        {!calculated && tab !== 'history' && <Empty title="Not calculated yet">Calculating locks attendance and leave for this month.</Empty>}
+        {!calculated && tab !== 'history' && <Empty icon={Calculator} title="Not calculated yet">Calculating locks attendance and leave for this month.</Empty>}
         {calculated && tab === 'people' && (
           <Card>
             <Loadable q={results}>
@@ -155,7 +156,7 @@ export function RunPanel({ run }: { run: Run }) {
                 rows={results.data ?? []}
                 rowKey={(r) => r.id}
                 onRow={setPerson}
-                empty={<Empty title="Nobody to pay this month" />}
+                empty={<Empty icon={UsersRound} title="Nobody to pay this month">Only active people with a salary are included.</Empty>}
                 columns={[
                   { key: 'who', header: 'Person', cell: (r) => <>{r.employeeName}<span className="block text-xs text-muted">{r.employeeCode}{r.department && `, ${r.department}`}</span></> },
                   { key: 'days', header: 'Paid days', align: 'right', cell: (r) => <>{number(r.payableDays, 1)}{Number(r.lopDays) > 0 && <span className="block text-xs text-warn">{number(r.lopDays, 1)} unpaid</span>}</> },
@@ -173,7 +174,7 @@ export function RunPanel({ run }: { run: Run }) {
               <Table
                 rows={shown}
                 rowKey={(x) => x.id}
-                empty={<Empty title="No issues found" />}
+                empty={<Empty tone="good" title="No issues found">Nothing needs fixing before this run goes for approval.</Empty>}
                 columns={[
                   { key: 'sev', header: 'Severity', cell: (x) => <Badge status={x.severity}>{x.severity === 'BLOCKING' ? 'Must fix' : 'Check'}</Badge> },
                   { key: 'who', header: 'Person', cell: (x) => x.employeeName ?? 'Whole run' },

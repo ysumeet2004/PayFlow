@@ -8,6 +8,7 @@ import { dateTime, label, monthEnd, thisMonth, today } from '../lib/format'
 import type { Batch, ReportDefinition, ReportJob, Run } from '../lib/types'
 import { Card, Empty, Loadable, PageHeader, Table } from '../components/ui'
 import { FormModal, type FieldDef } from '../components/FormModal'
+import { FileText } from 'lucide-react'
 
 const permissions: Record<string, string> = { ADMIN: 'report:admin', HR: 'report:hr', PAYROLL: 'report:payroll', FINANCE: 'report:finance', TEAM: 'report:team' }
 const audienceName: Record<string, string> = { ADMIN: 'Company admin', HR: 'HR', PAYROLL: 'Payroll', FINANCE: 'Finance', TEAM: 'My team' }
@@ -63,7 +64,7 @@ export function Reports() {
           <Table
             rows={jobs.data ?? []}
             rowKey={(j) => j.id}
-            empty={<Empty title="No reports yet" />}
+            empty={<Empty icon={FileText} title="No reports yet">Pick a report above. Each one is built fresh when you download it.</Empty>}
             columns={[
               { key: 'n', header: 'Report', cell: (j) => <>{j.name}<span className="block text-xs text-muted">{audienceName[j.audience]}{j.parameters?.from && `, ${j.parameters.from} to ${j.parameters.to}`}{j.parameters?.year && `, ${j.parameters.year}`}</span></> },
               { key: 'r', header: 'Rows', align: 'right', cell: (j) => j.rowCount ?? '—' },

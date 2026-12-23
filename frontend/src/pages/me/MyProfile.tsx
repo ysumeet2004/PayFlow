@@ -7,6 +7,7 @@ import { bankFields, contactFields } from '../../lib/fields'
 import type { BankAccount, Employee, SelfOnboarding } from '../../lib/types'
 import { Badge, Card, Empty, Facts, Loadable, Loading, PageHeader } from '../../components/ui'
 import { Form, FormModal, type FieldDef, type Values } from '../../components/FormModal'
+import { Landmark } from 'lucide-react'
 
 const personal: FieldDef[] = [
   { name: 'firstName', label: 'First name', required: true, maxLength: 50 },
@@ -91,7 +92,7 @@ function Profile() {
                       </li>
                     ))}
                   </ul>
-                ) : <Empty title="No bank account yet">Add one so your salary can be transferred.</Empty>}
+                ) : <Empty icon={Landmark} compact title="No bank account yet">Add one so your salary can be transferred.</Empty>}
               </Loadable>
               <p className="mt-5 text-xs text-muted">Payroll verifies a new account before using it. Until then, your salary goes to the account already verified.</p>
             </Card>

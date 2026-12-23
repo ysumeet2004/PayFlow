@@ -13,6 +13,7 @@ import { BreakdownTable } from '../../components/Breakdown'
 import { Balances } from '../../components/Leave'
 import { MonthCalendar, MonthPicker } from '../../components/MonthCalendar'
 import { EmployeeForm, jobValues, useJobFields } from './EmployeeForm'
+import { Wallet, Landmark, Receipt } from 'lucide-react'
 
 type Tab = 'details' | 'salary' | 'bank' | 'leave' | 'attendance' | 'payslips' | 'history'
 
@@ -51,7 +52,7 @@ function Salary({ e, own }: { e: Employee; own: boolean }) {
           <Table
             rows={rows}
             rowKey={(a) => a.id}
-            empty={<Empty title="No salary set">This person cannot be paid until one is.</Empty>}
+            empty={<Empty icon={Wallet} compact title="No salary set">This person cannot be paid until one is.</Empty>}
             columns={[
               { key: 'from', header: 'From', cell: (a) => <>{date(a.effectiveFrom)}<span className="block text-xs text-muted">{label(a.reason)}{a.effectiveTo && `, until ${date(a.effectiveTo)}`}</span></> },
               { key: 'structure', header: 'Structure', cell: (a) => `${a.structureName} v${a.structureVersionNo}` },
@@ -94,7 +95,7 @@ function Bank({ e, own }: { e: Employee; own: boolean }) {
         <Table
           rows={accounts.data ?? []}
           rowKey={(b) => b.id}
-          empty={<Empty title="No bank account">Salary transfers need a verified account.</Empty>}
+          empty={<Empty icon={Landmark} compact title="No bank account">Salary transfers need a verified account.</Empty>}
           columns={[
             { key: 'bank', header: 'Bank', cell: (b) => <>{b.bankName}<span className="block text-xs text-muted">{b.bankCode}</span></> },
             { key: 'holder', header: 'Holder', cell: (b) => b.accountHolderName },
@@ -163,7 +164,7 @@ function Payslips({ e }: { e: Employee }) {
         <Table
           rows={payslips.data ?? []}
           rowKey={(p) => p.id}
-          empty={<Empty title="No payslips yet" />}
+          empty={<Empty icon={Receipt} compact title="No payslips yet">They appear here once a payroll that includes this person is published.</Empty>}
           columns={[
             { key: 'month', header: 'Month', cell: (p) => `${p.periodName}${p.versionNo > 1 ? `, version ${p.versionNo}` : ''}` },
             { key: 'net', header: 'Net pay', align: 'right', cell: (p) => money(p.netPay, p.currency) },

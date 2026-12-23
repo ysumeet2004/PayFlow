@@ -8,6 +8,7 @@ import type { LeaveBalance, LeaveEntry, LeaveQuote, LeaveRequest, LeaveType } fr
 import { Badge, Card, Empty, Loadable, PageHeader, Table, Tabs } from '../../components/ui'
 import { FormModal, type FieldDef, type Values } from '../../components/FormModal'
 import { Balances, LeaveDates, LeaveName } from '../../components/Leave'
+import { TreePalm, History } from 'lucide-react'
 
 const durations = [{ value: 'FULL_DAY', label: 'Full day' }, { value: 'HALF_DAY_FIRST', label: 'First half' }, { value: 'HALF_DAY_SECOND', label: 'Second half' }]
 
@@ -59,7 +60,7 @@ export function MyLeave() {
               <Table
                 rows={requests.data ?? []}
                 rowKey={(r) => r.id}
-                empty={<Empty title="No leave requested yet" />}
+                empty={<Empty icon={TreePalm} title="No leave requested yet">Your requests and their approvals are tracked here.</Empty>}
                 columns={[
                   { key: 'type', header: 'Type', cell: (r) => <LeaveName name={r.leaveTypeName} color={r.color} /> },
                   { key: 'dates', header: 'Dates', cell: (r) => <LeaveDates request={r} /> },
@@ -76,7 +77,7 @@ export function MyLeave() {
               <Table
                 rows={ledger.data ?? []}
                 rowKey={(e) => e.id}
-                empty={<Empty title="No balance changes this year" />}
+                empty={<Empty icon={History} title="No balance changes this year" />}
                 columns={[
                   { key: 'at', header: 'When', cell: (e) => dateTime(e.createdAt) },
                   { key: 'type', header: 'Leave', cell: (e) => list.find((t) => t.id === e.leaveTypeId)?.name ?? '—' },

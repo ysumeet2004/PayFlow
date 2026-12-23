@@ -9,6 +9,7 @@ import type { Batch, Payment, Run } from '../../lib/types'
 import { Badge, Card, Empty, ErrorNote, Loadable, Modal, PageHeader, Stat, Table } from '../../components/ui'
 import { FormModal, options } from '../../components/FormModal'
 import { Upload } from '../../components/Upload'
+import { Banknote } from 'lucide-react'
 
 const methods = options('BANK_TRANSFER', 'CASH', 'CHEQUE', 'OTHER')
 const settling = ['AUTHORIZED', 'PROCESSING', 'PARTIALLY_FAILED']
@@ -50,7 +51,7 @@ export function Payments() {
             rows={batches.data ?? []}
             rowKey={(b) => b.id}
             onRow={(b) => navigate('/app/payments/' + b.id)}
-            empty={<Empty title="No payments yet">{unpaid.length ? 'A finalized payroll is ready to be paid.' : 'They start here once a payroll is finalized.'}</Empty>}
+            empty={<Empty icon={Banknote} title="No payments yet">{unpaid.length ? 'A finalized payroll is ready to be paid.' : 'They start here once a payroll is finalized.'}</Empty>}
             columns={[
               { key: 'month', header: 'Payroll', cell: (b) => <>{b.periodCode}<span className="block text-xs text-muted">{dateTime(b.createdAt)}</span></> },
               { key: 'n', header: 'Payments', align: 'right', cell: (b) => b.transactionCount },
